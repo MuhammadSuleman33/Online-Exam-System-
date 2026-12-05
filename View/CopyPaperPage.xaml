@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             x:Class="Online_Exam.View.CopyPaperPage"
+             x:DataType="vm:TeacherExaminationViewModel"
+             Title="Copy Paper">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Copy Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Label Text="Source" FontSize="15" FontAttributes="Bold" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopySourceDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopySourceSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopySourceSubject}" />
+
+                    <Label Text="Copy Paper To" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopyTargetDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopyTargetSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopyTargetSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding CopyTargetGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitCopyPaperCommand}" BackgroundColor="#7C3AED" TextColor="White" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

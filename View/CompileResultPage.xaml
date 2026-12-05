@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.CompileResultPage"
+             x:DataType="vm:CompileResultViewModel"
+             Title="Compile Result">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="18">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- PAGE 3: DUMP RESULT OTHER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Dump Result Other" FontSize="20" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Select Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding DumpExam}" />
+                    <Picker Title="Select Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding DumpDegree}" />
+                    <Picker Title="Select Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding DumpSemester}" />
+                    <Picker Title="Select Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding DumpSubject}" />
+                    <Picker Title="Select Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding DumpGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitDumpOtherCommand}" BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DumpOtherResults}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:CompiledResultModel">
+                                <Border Padding="12" StrokeShape="RoundRectangle 8" BackgroundColor="#F8FAFC">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label FontSize="15" FontAttributes="Bold">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="Sr #{0} • {1} ({2})">
+                                                    <Binding Path="SrNo" />
+                                                    <Binding Path="StudentName" />
+                                                    <Binding Path="RegNo" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                        <Label FontSize="14" TextColor="#059669">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="Obtained: {0} / {1}  |  Group: {2}">
+                                                    <Binding Path="ObtainedMarks" />
+                                                    <Binding Path="TotalMarks" />
+                                                    <Binding Path="GroupName" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- PAGE 4: GENERATE RESULT MARKS WISE -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Generate Result Marks Wise" FontSize="20" FontAttributes="Bold" TextColor="#059669" />
+                    <Picker Title="Select Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding MarksExam}" />
+                    <Picker Title="Select Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding MarksDegree}" />
+                    <Picker Title="Select Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding MarksSemester}" />
+                    <Picker Title="Select Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding MarksSubject}" />
+                    <Picker Title="Select Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding MarksGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitMarksWiseCommand}" BackgroundColor="#059669" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding MarksWiseResults}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:CompiledResultModel">
+                                <Border Padding="12" StrokeShape="RoundRectangle 8" BackgroundColor="#F0FDF4">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label FontSize="15" FontAttributes="Bold">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="Rank #{0} • {1} ({2})">
+                                                    <Binding Path="SrNo" />
+                                                    <Binding Path="StudentName" />
+                                                    <Binding Path="RegNo" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                        <Label FontSize="14" FontAttributes="Bold" TextColor="#047857">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="Marks: {0} / {1}  |  Correct: {2}">
+                                                    <Binding Path="ObtainedMarks" />
+                                                    <Binding Path="TotalMarks" />
+                                                    <Binding Path="CorrectAnswers" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

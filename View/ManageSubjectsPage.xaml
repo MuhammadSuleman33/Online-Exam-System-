@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.ManageSubjectsPage"
+             x:DataType="vm:SubjectViewModel"
+             x:Name="ThisPage"
+             Title="Manage Subjects">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- Add / Update Subject Form -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Subject Details" FontSize="19" FontAttributes="Bold" />
+                    <Entry Text="{Binding SubjectCode}" FontSize="15" Placeholder="Subject Code (e.g., CS-301)" />
+                    <Entry Text="{Binding SubjectName}" FontSize="15" Placeholder="Subject Name" />
+                    <Picker Title="Select Degree" FontSize="15" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Select Semester" FontSize="15" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="{Binding ButtonText}" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding SaveSubjectCommand}" BackgroundColor="#2563EB" TextColor="White" />
+                        <Button Grid.Column="1" Text="Reset" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding ResetSubjectCommand}" BackgroundColor="#6B7280" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- SUBJECT TABLE -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Subject List" FontSize="19" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="2">
+                            <Grid ColumnDefinitions="55,90,170,115,120,150"
+                                  ColumnSpacing="8" Padding="10" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Subject ID" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Subject" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Added Date" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Added By" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="5" Text="Action" TextColor="White" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </Grid>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Subjects}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:SubjectModel">
+                                        <Grid ColumnDefinitions="55,90,170,115,120,150"
+                                              ColumnSpacing="8" Padding="10,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding SubjectId}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" Text="{Binding SubjectName}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding AddedDate, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="12" VerticalOptions="Center" />
+                                            <Label Grid.Column="4" Text="{Binding AddedByName}" FontSize="13" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Grid.Column="5" Spacing="6">
+                                                <Button Text="Update" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#2563EB" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditSubjectCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Text="Delete" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#DC2626" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteSubjectCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

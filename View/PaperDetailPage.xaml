@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.PaperDetailPage"
+             x:DataType="vm:PaperDetailViewModel"
+             Title="Papers Detail">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="18">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- ADD PAPER SECTION -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add Paper" FontSize="20" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Select Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding AddExam}" />
+                    <Picker Title="Select Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding AddDegree}" />
+                    <Picker Title="Select Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding AddSemester}" />
+                    <Picker Title="Select Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding AddSubject}" />
+                    <Picker Title="Select Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding AddGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitAddPaperCommand}" BackgroundColor="#059669" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ALL PAPER SECTION -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="All Paper" FontSize="20" FontAttributes="Bold" TextColor="#0F172A" />
+                    <Picker Title="Filter Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding FilterExam}" />
+                    <Picker Title="Filter Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding FilterDegree}" />
+                    <Picker Title="Filter Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding FilterSemester}" />
+                    <Picker Title="Filter Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding FilterSubject}" />
+                    <Picker Title="Filter Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding FilterGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitAllPaperFilterCommand}" BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding PapersList}" Spacing="8" Margin="0,6,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:PaperDetailModel">
+                                <Border Padding="12" StrokeShape="RoundRectangle 8" BackgroundColor="#F8FAFC">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label FontSize="15" FontAttributes="Bold" TextColor="#1E3A8A">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="Sr #{0} • {1} ({2})">
+                                                    <Binding Path="SrNo" />
+                                                    <Binding Path="SubjectName" />
+                                                    <Binding Path="ExamCode" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                        <Label FontSize="14" TextColor="#334155">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} | Sem {1} | Group: {2} | MCQs: {3}">
+                                                    <Binding Path="DegreeName" />
+                                                    <Binding Path="SemesterNo" />
+                                                    <Binding Path="GroupName" />
+                                                    <Binding Path="TotalQuestions" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

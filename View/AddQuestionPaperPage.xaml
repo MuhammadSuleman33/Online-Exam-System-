@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.AddQuestionPaperPage"
+             x:DataType="vm:TeacherExaminationViewModel"
+             Title="Add Question Paper">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add Question Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitAddPaperCommand}" BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="12" StrokeShape="RoundRectangle 10">
+                <ScrollView Orientation="Horizontal">
+                    <VerticalStackLayout Spacing="4">
+                        <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                            <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                            <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                            <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                            <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                            <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                        </Grid>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                    <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                        <Label Text="{Binding SrNo}" />
+                                        <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                        <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                        <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                        <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

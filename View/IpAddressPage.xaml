@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.IpAddressPage"
+             x:DataType="vm:IpAddressViewModel"
+             x:Name="ThisPage"
+             Title="IP Address">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- Add / Update IP Address Form -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="IP Address" FontSize="20" FontAttributes="Bold" />
+                    <Entry Text="{Binding NewIpAddress}" FontSize="15" Placeholder="Enter IP Address (e.g., 192.168.1.10)" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="{Binding IpButtonText}" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding AddIpCommand}" BackgroundColor="#2563EB" TextColor="White" />
+                        <Button Grid.Column="1" Text="Reset" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding ResetIpCommand}" BackgroundColor="#6B7280" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- IP ADDRESS TABLE -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="IP Address List" FontSize="19" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="2">
+                            <Grid ColumnDefinitions="55,150,115,120,150"
+                                  ColumnSpacing="8" Padding="10" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="IP Address" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Added Date" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Added By" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Action" TextColor="White" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </Grid>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding IpAddresses}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:IpAddressModel">
+                                        <Grid ColumnDefinitions="55,150,115,120,150"
+                                              ColumnSpacing="8" Padding="10,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding IpAddress}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" Text="{Binding AddedDate, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="12" VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding AddedByName}" FontSize="13" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Grid.Column="4" Spacing="6">
+                                                <Button Text="Update" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#2563EB" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditIpCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Text="Delete" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#DC2626" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteIpCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

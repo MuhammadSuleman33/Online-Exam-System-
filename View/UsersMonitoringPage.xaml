@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.UsersMonitoringPage"
+             x:DataType="vm:UsersMonitoringViewModel"
+             Title="Current Tabs">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- Tab Buttons: Tab 1 (Current Users) & Tab 2 (All Users) -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Current Users" Command="{Binding SelectCurrentUsersTabCommand}"
+                        BackgroundColor="#14B8A6" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+                <Button Grid.Column="1" Text="All Users" Command="{Binding SelectAllUsersTabCommand}"
+                        BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" HeightRequest="45" />
+            </Grid>
+
+            <Label Text="{Binding ActiveTabHeader}" FontSize="17" FontAttributes="Bold" TextColor="#0F172A" />
+
+            <!-- 7-Column Monitoring Grid -->
+            <ScrollView Orientation="Horizontal">
+                <VerticalStackLayout Spacing="2">
+                    <Grid ColumnDefinitions="55,140,85,150,100,150,125"
+                          ColumnSpacing="8" Padding="10" BackgroundColor="#2DB3A3">
+                        <Label Text="SrNo" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="Degree" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="2" Text="Semester" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="3" Text="Subject" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="4" Text="Student ID" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="5" Text="Student Name" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                        <Label Grid.Column="6" Text="Correct Answer" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DisplayedUsers}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:UserMonitoringModel">
+                                <Grid ColumnDefinitions="55,140,85,150,100,150,125"
+                                      ColumnSpacing="8" Padding="10,6">
+                                    <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding DegreeName}" FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding SemesterNo}" FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="3" Text="{Binding SubjectName}" FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="4" Text="{Binding StudentId}" FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="5" Text="{Binding StudentName}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Label Grid.Column="6" Text="{Binding CorrectAnswer}" FontSize="14" FontAttributes="Bold" TextColor="#059669" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.TryRunSessionPage"
+             Title="Try Run Session">
+
+    <ScrollView>
+        <VerticalStackLayout x:Name="RootLayout" Padding="14" Spacing="12">
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#059669">
+                <Label x:Name="HeaderLabel" Text="Try Run Practice Session" FontSize="16" FontAttributes="Bold" TextColor="White" />
+            </Border>
+
+            <VerticalStackLayout x:Name="QuestionsContainer" Spacing="10" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.TeacherPortalPage"
+             x:DataType="vm:TeacherPortalViewModel"
+             x:Name="ThisPage"
+             Title="Teacher Examination Portal">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+
+            <!-- Role Header Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- Section Switcher -->
+            <ScrollView Orientation="Horizontal">
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="1. Add Paper" Command="{Binding SelectSectionCommand}" CommandParameter="AddPaper" BackgroundColor="#1E3A8A" TextColor="White" />
+                    <Button Text="2. Upload Paper" Command="{Binding SelectSectionCommand}" CommandParameter="UploadPaper" BackgroundColor="#2563EB" TextColor="White" />
+                    <Button Text="3. View / Edit" Command="{Binding SelectSectionCommand}" CommandParameter="ViewPapers" BackgroundColor="#0284C7" TextColor="White" />
+                    <Button Text="4. Try Run Pwd" Command="{Binding SelectSectionCommand}" CommandParameter="TryRunPassword" BackgroundColor="#0D9488" TextColor="White" />
+                    <Button Text="5. Try Run" Command="{Binding SelectSectionCommand}" CommandParameter="TryRunPaper" BackgroundColor="#059669" TextColor="White" />
+                    <Button Text="6. Lock Paper" Command="{Binding SelectSectionCommand}" CommandParameter="LockPaper" BackgroundColor="#D97706" TextColor="White" />
+                    <Button Text="7. Copy Paper" Command="{Binding SelectSectionCommand}" CommandParameter="CopyPaper" BackgroundColor="#7C3AED" TextColor="White" />
+                    <Button Text="8. Attendance" Command="{Binding SelectSectionCommand}" CommandParameter="Attendance" BackgroundColor="#4F46E5" TextColor="White" />
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+            <!-- 1. ADD QUESTION PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="1. Add Question Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitAddPaperCommand}" BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" />
+
+                    <Label Text="Added Question Papers" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 2. UPLOAD QUESTION PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="2. Upload Question Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Button Text="Choose Question Paper" Command="{Binding ChooseQuestionPaperFileCommand}" BackgroundColor="#0284C7" TextColor="White" />
+                    <Label Text="{Binding SelectedUploadFileName}" FontSize="13" TextColor="#334155" />
+                    <Button Text="Proceed" Command="{Binding ProceedUploadPaperCommand}" BackgroundColor="#059669" TextColor="White" FontAttributes="Bold" />
+
+                    <Label Text="Uploaded Question Papers" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 3. VIEW AND EDIT QUESTION PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="View Added Question Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,115,135,85,160,110,95" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="5" Text="Group" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="6" Text="Action" TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,115,135,85,160,110,95" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" VerticalOptions="Center" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" VerticalOptions="Center" />
+                                            <Label Grid.Column="5" Text="{Binding GroupName}" VerticalOptions="Center" />
+                                            <Button Grid.Column="6" Text="View" FontSize="12" HeightRequest="34"
+                                                    BackgroundColor="#2563EB" TextColor="White"
+                                                    Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.ViewPaperQuestionsCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 4. SET TRY RUN PASSWORD -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="4. Set Try Run Password" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Entry Text="{Binding TryRunPasswordInput}" IsPassword="True" Placeholder="Enter Try Run Password" />
+                    <Button Text="Set Password" Command="{Binding SetTryRunPasswordCommand}" BackgroundColor="#0D9488" TextColor="White" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 5. TRY RUN PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="5. Try Run Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Entry Text="{Binding TryRunPasswordInput}" IsPassword="True" Placeholder="Try Run Password" />
+                    <Button Text="Start Try Run" Command="{Binding StartTryRunCommand}" BackgroundColor="#059669" TextColor="White" FontAttributes="Bold" />
+
+                    <Label Text="Added Question Papers List for Try Run" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,115,135,85,160,130" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="5" Text="Try Run Password" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,115,135,85,160,130" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                            <Label Grid.Column="5" Text="{Binding TryRunPassword}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 6. LOCK PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="6. Lock Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Button Text="Lock Paper" Command="{Binding LockPaperCommand}" BackgroundColor="#D97706" TextColor="White" FontAttributes="Bold" />
+
+                    <Label Text="View Locked Papers" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding LockedPapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 7. COPY PAPER -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="7. Copy Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Label Text="Source Paper" FontSize="14" FontAttributes="Bold" />
+                    <Picker Title="Source Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopySourceDegree}" />
+                    <Picker Title="Source Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopySourceSemester}" />
+                    <Picker Title="Source Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopySourceSubject}" />
+
+                    <Label Text="Copy Paper To" FontSize="14" FontAttributes="Bold" Margin="0,4,0,0" />
+                    <Picker Title="Target Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopyTargetDegree}" />
+                    <Picker Title="Target Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopyTargetSemester}" />
+                    <Picker Title="Target Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopyTargetSubject}" />
+                    <Picker Title="Target Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding CopyTargetGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitCopyPaperCommand}" BackgroundColor="#7C3AED" TextColor="White" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 8. ADD STUDENT ATTENDANCE -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10" Margin="0,0,0,20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="8. Add Student Attendance" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Picker Title="Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
+                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
+                    <Button Text="Submit" Command="{Binding SubmitAttendanceCommand}" BackgroundColor="#4F46E5" TextColor="White" FontAttributes="Bold" />
+
+                    <Label Text="View Attendance Marked Papers" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AttendancePapers}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                        <Grid ColumnDefinitions="60,120,140,90,170" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" />
+                                            <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" />
+                                            <Label Grid.Column="2" Text="{Binding DegreeName}" />
+                                            <Label Grid.Column="3" Text="{Binding SemesterNo}" />
+                                            <Label Grid.Column="4" Text="{Binding SubjectName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

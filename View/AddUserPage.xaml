@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.AddUserPage"
+             x:DataType="vm:AddUserViewModel"
+             x:Name="ThisPage"
+             Title="Add User">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Dynamic Role Banner -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentRoleBadge}" FontSize="12" FontAttributes="Bold" TextColor="#93C5FD" />
+                        <Label Text="{Binding CurrentUserHeader}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Logout" Command="{Binding LogoutCommand}"
+                            BackgroundColor="#DC2626" TextColor="White" HeightRequest="38" Padding="14,0" />
+                </Grid>
+            </Border>
+
+            <!-- Unified Add / Update User Form -->
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="User Account Details" FontSize="19" FontAttributes="Bold" />
+
+                    <Picker Title="Select User Type" FontSize="15"
+                            ItemsSource="{Binding UserTypes}"
+                            SelectedItem="{Binding SelectedUserType}" />
+
+                    <Entry Text="{Binding FullName}" FontSize="15" Placeholder="Full Name" />
+                    <Entry Text="{Binding Cnic}" FontSize="15" Placeholder="CNIC / Login ID" />
+                    <Entry Text="{Binding Password}" FontSize="15" IsPassword="True" Placeholder="Password" />
+                    <Entry Text="{Binding ServerIp}" FontSize="15" Placeholder="Server IP" />
+
+                    <!-- Teacher Fields (Role 2) -->
+                    <VerticalStackLayout IsVisible="{Binding IsTeacherFieldsVisible}" Spacing="10">
+                        <Entry Text="{Binding EmployeeNo}" FontSize="15" Placeholder="Employee No (e.g., EMP-101)" />
+                        <Entry Text="{Binding Department}" FontSize="15" Placeholder="Department (e.g., Computer Science)" />
+                    </VerticalStackLayout>
+
+                    <!-- Student Fields (Role 3) -->
+                    <VerticalStackLayout IsVisible="{Binding IsStudentFieldsVisible}" Spacing="10">
+                        <Entry Text="{Binding RegNo}" FontSize="15" Placeholder="Registration No (e.g., 2022-ag-8101)" />
+                        <Picker Title="Select Session" FontSize="15" ItemsSource="{Binding Sessions}" ItemDisplayBinding="{Binding SessionName}" SelectedItem="{Binding SelectedSession}" />
+                        <Picker Title="Select Degree" FontSize="15" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
+                        <Picker Title="Select Semester" FontSize="15" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="{Binding SaveButtonText}" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding SaveUserCommand}" BackgroundColor="#2563EB" TextColor="White" />
+                        <Button Grid.Column="1" Text="Reset" FontSize="15" FontAttributes="Bold"
+                                Command="{Binding ResetFormCommand}" BackgroundColor="#6B7280" TextColor="White" />
+                    </Grid>
+
+                    <Button Text="Upload CSV / TXT File (Bulk Users)" FontSize="14" FontAttributes="Bold"
+                            Command="{Binding UploadBulkUsersCommand}" BackgroundColor="#059669" TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- VIEW USERS TABLE -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="View Users" FontSize="19" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <ScrollView Orientation="Horizontal">
+                        <VerticalStackLayout Spacing="2">
+                            <Grid ColumnDefinitions="55,140,140,120,100,110,150"
+                                  ColumnSpacing="8" Padding="10" BackgroundColor="#1E3A8A">
+                                <Label Text="Sr.No" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Username" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="2" Text="User CNIC" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="3" Text="User Password" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="User Type" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="5" Text="Date" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="6" Text="Action" TextColor="White" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </Grid>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Users}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:UserModel">
+                                        <Grid ColumnDefinitions="55,140,140,120,100,110,150"
+                                              ColumnSpacing="8" Padding="10,6" BackgroundColor="#F8FAFC">
+                                            <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Name}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" Text="{Binding Cnic}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding Password}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="4" Text="{Binding RoleName}" FontSize="13" TextColor="#059669" VerticalOptions="Center" />
+                                            <Label Grid.Column="5" Text="{Binding AddedDate, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="12" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Grid.Column="6" Spacing="6">
+                                                <Button Text="Update" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#2563EB" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditUserCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Text="Delete" FontSize="12" Padding="10,2" HeightRequest="34"
+                                                        BackgroundColor="#DC2626" TextColor="White"
+                                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteUserCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.ViewQuestionPaperPage"
+             x:DataType="vm:ViewQuestionPaperViewModel"
+             x:Name="ThisPage"
+             Title="View Question Paper">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
+                <Label Text="{Binding PaperTitle}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+            </Border>
+
+            <Border Padding="14" StrokeShape="RoundRectangle 10" BackgroundColor="#EFF6FF" IsVisible="{Binding IsEditVisible}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Edit Question" FontSize="17" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Entry Text="{Binding QuestionText}" Placeholder="Question" />
+                    <Entry Text="{Binding OptionA}" Placeholder="Option A" />
+                    <Entry Text="{Binding OptionB}" Placeholder="Option B" />
+                    <Entry Text="{Binding OptionC}" Placeholder="Option C" />
+                    <Entry Text="{Binding OptionD}" Placeholder="Option D" />
+                    <Picker Title="Answer" ItemsSource="{Binding AnswerChoices}" SelectedItem="{Binding Answer}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="Submit" Command="{Binding SubmitEditCommand}" BackgroundColor="#2563EB" TextColor="White" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="Cancel" Command="{Binding CancelEditCommand}" BackgroundColor="#6B7280" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Questions}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:EditableQuestionModel">
+                        <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#F8FAFC">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding SrNo, StringFormat='Serial No: {0}'}" FontSize="13" FontAttributes="Bold" TextColor="#1E3A8A" />
+                                <Label Text="{Binding QuestionText}" FontSize="15" FontAttributes="Bold" />
+                                <Label Text="{Binding OptionA, StringFormat='A: {0}'}" FontSize="13" />
+                                <Label Text="{Binding OptionB, StringFormat='B: {0}'}" FontSize="13" />
+                                <Label Text="{Binding OptionC, StringFormat='C: {0}'}" FontSize="13" />
+                                <Label Text="{Binding OptionD, StringFormat='D: {0}'}" FontSize="13" />
+                                <Label Text="{Binding CorrectOption, StringFormat='Answer: {0}'}" FontSize="13" FontAttributes="Bold" TextColor="#059669" />
+                                <Button Text="Update" BackgroundColor="#2563EB" TextColor="White" HeightRequest="38" Margin="0,6,0,0"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.UpdateQuestionCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

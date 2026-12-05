@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.DynamicDashboardPage"
+             x:DataType="vm:DynamicDashboardViewModel"
+             x:Name="ThisPage"
+             Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Dynamic Role Header Banner -->
+            <Border Padding="16" StrokeShape="RoundRectangle 12" BackgroundColor="#1E3A8A">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding RoleBadgeText}" FontSize="16" FontAttributes="Bold" TextColor="#93C5FD" />
+                    <Label Text="{Binding WelcomeTitle}" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                    <Label Text="{Binding SubTitle}" FontSize="15" TextColor="#DBEAFE" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+            <!-- ================================================================ -->
+            <!-- SECTION 1: ADMIN VIEW (Role = 1)                                 -->
+            <!-- ================================================================ -->
+            <VerticalStackLayout IsVisible="{Binding IsAdmin}" Spacing="14">
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                    <Border Padding="14" StrokeShape="RoundRectangle 20" BackgroundColor="#EEF2FF">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding AdminTeachersCount}" FontSize="25" FontAttributes="Bold" TextColor="#3730A3" />
+                            <Label Text="Active Teachers" FontSize="18" TextColor="#4F46E5" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Padding="20" StrokeShape="RoundRectangle 10" BackgroundColor="#ECFDF5">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding AdminStudentsCount}" FontSize="25" FontAttributes="Bold" TextColor="#065F46" />
+                            <Label Text="Active Students" FontSize="18" TextColor="#059669" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Padding="14" StrokeShape="RoundRectangle 10" BackgroundColor="#FEF3C7">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding AdminSubjectsCount}" FontSize="25" FontAttributes="Bold" TextColor="#92400E" />
+                            <Label Text="Subjects" FontSize="18" TextColor="#D97706" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Padding="14" StrokeShape="RoundRectangle 10" BackgroundColor="#F3E8FF">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding AdminPapersCount}" FontSize="25" FontAttributes="Bold" TextColor="#6B21A8" />
+                            <Label Text="Exam Papers" FontSize="18" TextColor="#9333EA" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="Administration" FontSize="25" FontAttributes="Bold" Margin="10" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="14">
+                    <Button Grid.Row="0" Grid.Column="0" Text="Add User" Command="{Binding GoToAddUserCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="Exam Code" Command="{Binding GoToExamCodeCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="1" Grid.Column="0" Text="IP Address" Command="{Binding GoToIpAddressCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="Subject" Command="{Binding GoToSubjectCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="2" Grid.Column="0" Text="Subject Allocation" Command="{Binding GoToSubjectAllocationCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="2" Grid.Column="1" Text="Compile Result" Command="{Binding GoToCompileResultCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="3" Grid.Column="0" Text="Papers Detail" Command="{Binding GoToPaperDetailCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="3" Grid.Column="1" Text="Current Tabs" Command="{Binding GoToUsersMonitoringCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <!-- ================================================================ -->
+            <!-- SECTION 2: TEACHER VIEW (Role = 2)                               -->
+            <!-- ================================================================ -->
+            <VerticalStackLayout IsVisible="{Binding IsTeacher}" Spacing="14">
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Padding="14" StrokeShape="RoundRectangle 12" BackgroundColor="#EEF2FF">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding TeacherPapersCount}" FontSize="24" FontAttributes="Bold" TextColor="#3730A3" />
+                            <Label Text="My Papers" FontSize="13" TextColor="#4F46E5" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Padding="14" StrokeShape="RoundRectangle 12" BackgroundColor="#ECFDF5">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding TeacherStudentsCount}" FontSize="24" FontAttributes="Bold" TextColor="#065F46" />
+                            <Label Text="Assigned Students" FontSize="13" TextColor="#059669" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="Teacher Examination Portal" FontSize="22" FontAttributes="Bold" Margin="0,4,0,0" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="14">
+                    <Button Grid.Row="0" Grid.Column="0" Text="Add Question Paper" Command="{Binding GoToAddQuestionPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="Upload Question Paper" Command="{Binding GoToUploadQuestionPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="1" Grid.Column="0" Text="View Question Paper" Command="{Binding GoToViewQuestionPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="Set Try Run Password" Command="{Binding GoToSetTryRunPasswordCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="2" Grid.Column="0" Text="Try Run Paper" Command="{Binding GoToTryRunPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="2" Grid.Column="1" Text="Lock Paper" Command="{Binding GoToLockPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+
+                    <Button Grid.Row="3" Grid.Column="0" Text="Copy Paper" Command="{Binding GoToCopyPaperCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                    <Button Grid.Row="3" Grid.Column="1" Text="Add Student Attendance" Command="{Binding GoToAddStudentAttendanceCommand}" BackgroundColor="#1E3A8A" TextColor="White" FontAttributes="Bold" HeightRequest="48" />
+                </Grid>
+
+                
+            </VerticalStackLayout>
+
+            <!-- ================================================================ -->
+            <!-- SECTION 3: STUDENT VIEW (Role = 3)                               -->
+            <!-- ================================================================ -->
+            <VerticalStackLayout IsVisible="{Binding IsStudent}" Spacing="14">
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Padding="14" StrokeShape="RoundRectangle 12" BackgroundColor="#ECFDF5">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding StudentPapersCount}" FontSize="24" FontAttributes="Bold" TextColor="#065F46" />
+                            <Label Text="Available Exams" FontSize="13" TextColor="#059669" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Padding="14" StrokeShape="RoundRectangle 12" BackgroundColor="#EEF2FF">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding StudentSubjectsCount}" FontSize="24" FontAttributes="Bold" TextColor="#3730A3" />
+                            <Label Text="Enrolled Subjects" FontSize="13" TextColor="#4F46E5" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="Available Exam Papers" FontSize="18" FontAttributes="Bold" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding StudentAvailablePapers}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:StudentAvailablePaperModel">
+                            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding SubjectName}" FontSize="16" FontAttributes="Bold" />
+                                    <Label Text="{Binding ExamCode, StringFormat='Exam: {0}'}" FontSize="13" TextColor="Gray" />
+                                    <Button Text="View Details" BackgroundColor="#0EA5E9" TextColor="White"
+                                            Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.ViewStudentPaperDetailsCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="My Enrolled Subjects" FontSize="18" FontAttributes="Bold" Margin="0,6,0,0" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding StudentSubjects}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:SubjectModel">
+                            <Border Padding="12" StrokeShape="RoundRectangle 8">
+                                <Label Text="{Binding SubjectName}" FontAttributes="Bold" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="My Teachers" FontSize="18" FontAttributes="Bold" Margin="0,6,0,0" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding StudentTeachers}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:TeacherModel">
+                            <Border Padding="12" StrokeShape="RoundRectangle 8">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Dept}" FontSize="12" TextColor="Gray" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!-- Shared Logout Button -->
+            <Button Text="Logout"
+                    Command="{Binding LogoutCommand}"
+                    BackgroundColor="#DC2626"
+                    TextColor="White"
+                    HeightRequest="48"
+                    Margin="0,12,0,20" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

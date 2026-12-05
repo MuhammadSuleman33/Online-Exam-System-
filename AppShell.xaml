@@ -12,4 +12,8 @@
         ContentTemplate="{DataTemplate view:LoginPage}"
         Route="LoginPage" />
 
+    <ShellContent Title="Dashboard" 
+                  ContentTemplate="{DataTemplate view:DynamicDashboardPage}" 
+                  Route="DynamicDashboardPage" />
+   
 </Shell>

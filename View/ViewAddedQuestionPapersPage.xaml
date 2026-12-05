@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.ViewAddedQuestionPapersPage"
+             x:DataType="vm:TeacherExaminationViewModel"
+             x:Name="ThisPage"
+             Title="View Added Question Paper">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Label Text="View Added Question Paper" FontSize="19" FontAttributes="Bold" TextColor="#1E3A8A" />
+            <ScrollView Orientation="Horizontal">
+                <VerticalStackLayout Spacing="4">
+                    <Grid ColumnDefinitions="60,115,135,85,160,110,95" ColumnSpacing="8" Padding="8" BackgroundColor="#1E3A8A">
+                        <Label Text="Sr.No" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="Exam Code" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="2" Text="Degree" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="3" Text="Semester" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="4" Text="Subject" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="5" Text="Group" TextColor="White" FontAttributes="Bold" />
+                        <Label Grid.Column="6" Text="Action" TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedPapers}" Spacing="2">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:TeacherPaperItemModel">
+                                <Grid ColumnDefinitions="60,115,135,85,160,110,95" ColumnSpacing="8" Padding="8,6" BackgroundColor="#F8FAFC">
+                                    <Label Text="{Binding SrNo}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding ExamCode}" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding DegreeName}" VerticalOptions="Center" />
+                                    <Label Grid.Column="3" Text="{Binding SemesterNo}" VerticalOptions="Center" />
+                                    <Label Grid.Column="4" Text="{Binding SubjectName}" VerticalOptions="Center" />
+                                    <Label Grid.Column="5" Text="{Binding GroupName}" VerticalOptions="Center" />
+                                    <Button Grid.Column="6" Text="View" FontSize="12" HeightRequest="34" BackgroundColor="#2563EB" TextColor="White"
+                                            Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.ViewPaperDetailCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

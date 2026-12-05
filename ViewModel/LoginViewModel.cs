@@ -1,4 +1,10 @@
-﻿namespace Online_Exam.ViewModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Online_Exam.Models;
+using Online_Exam.Services;
+using Online_Exam.View;
+
+namespace Online_Exam.ViewModel;
 
 public partial class LoginViewModel : ObservableObject
 {
@@ -9,19 +15,11 @@ public partial class LoginViewModel : ObservableObject
         _db = db;
     }
 
-    public List<string> Roles { get; } = new() { "Admin", "Teacher", "Student" };
-
     [ObservableProperty]
-    private string selectedRole = "Admin";
-
-    [ObservableProperty]
-    private string usernameOrRegNo = string.Empty;
+    private string username = string.Empty;
 
     [ObservableProperty]
     private string password = string.Empty;
-
-    [ObservableProperty]
-    private bool isPasswordVisible = true;
 
     [ObservableProperty]
     private bool isBusy;
@@ -29,27 +27,18 @@ public partial class LoginViewModel : ObservableObject
     [ObservableProperty]
     private string errorMessage = string.Empty;
 
-    partial void OnSelectedRoleChanged(string value)
-    {
-        // Students log in using only Reg_no in usp_Student_Login
-        IsPasswordVisible = value != "Student";
-        ErrorMessage = string.Empty;
-    }
-
     [RelayCommand]
     private async Task LoginAsync()
     {
         if (IsBusy) return;
 
-        if (string.IsNullOrWhiteSpace(UsernameOrRegNo))
+        if (string.IsNullOrWhiteSpace(Username))
         {
-            ErrorMessage = SelectedRole == "Student"
-                ? "Please enter your Registration Number."
-                : "Please enter your Username.";
+            ErrorMessage = "Please enter your Username, Emp Code, or Reg No.";
             return;
         }
 
-        if (SelectedRole != "Student" && string.IsNullOrWhiteSpace(Password))
+        if (string.IsNullOrWhiteSpace(Password))
         {
             ErrorMessage = "Please enter your Password.";
             return;
@@ -60,44 +49,33 @@ public partial class LoginViewModel : ObservableObject
             IsBusy = true;
             ErrorMessage = string.Empty;
 
-            if (SelectedRole == "Admin")
+            var user = await _db.LoginUnifiedUserAsync(Username.Trim());
+            if (user == null || user.Password != Password)
             {
-                var admin = await _db.AdminLoginAsync(UsernameOrRegNo.Trim());
-                if (admin != null && admin.PasswordHash == Password)
-                {
-                    await Shell.Current.DisplayAlert("Success", $"Welcome Admin: {admin.Username}", "OK");
-                    // Next step: Navigate to AdminDashboardPage
-                }
-                else
-                {
-                    ErrorMessage = "Invalid Admin username or password.";
-                }
+                ErrorMessage = "Invalid credentials or inactive account.";
+                return;
             }
-            else if (SelectedRole == "Teacher")
+
+            UserSession.CurrentUser = user;
+            UserSession.CurrentTeacher = null;
+            UserSession.CurrentStudent = null;
+
+            if (user.Role == 2 && user.TeacherId.HasValue)
             {
-                var teacher = await _db.TeacherLoginAsync(UsernameOrRegNo.Trim());
-                if (teacher != null && teacher.PasswordHash == Password)
-                {
-                    await Shell.Current.DisplayAlert("Success", $"Welcome {teacher.Name} ({teacher.Dept})", "OK");
-                    // Next step: Navigate to TeacherDashboardPage
-                }
-                else
-                {
-                    ErrorMessage = "Invalid Teacher username or password.";
-                }
+                UserSession.CurrentTeacher = await _db.GetTeacherByIdAsync(user.TeacherId.Value);
             }
-            else if (SelectedRole == "Student")
+            else if (user.Role == 3 && user.StudentId.HasValue)
             {
-                var student = await _db.StudentLoginAsync(UsernameOrRegNo.Trim());
-                if (student != null)
-                {
-                    await Shell.Current.DisplayAlert("Success", $"Welcome {student.Name} ({student.DegreeName})", "OK");
-                    // Next step: Navigate to StudentDashboardPage
-                }
-                else
-                {
-                    ErrorMessage = "Registration number not found.";
-                }
+                UserSession.CurrentStudent = await _db.GetStudentByIdAsync(user.StudentId.Value);
+            }
+
+            if (user.Role is 1 or 2 or 3)
+            {
+                await Shell.Current.GoToAsync($"//{nameof(DynamicDashboardPage)}");
+            }
+            else
+            {
+                ErrorMessage = "Unrecognized user role.";
             }
         }
         catch (Exception ex)

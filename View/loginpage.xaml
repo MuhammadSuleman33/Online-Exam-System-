@@ -15,21 +15,14 @@
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
-            <Label Text="Select Role" FontAttributes="Bold" />
-            <Picker ItemsSource="{Binding Roles}"
-                    SelectedItem="{Binding SelectedRole}"
-                    Title="Choose Role" />
+            <Label Text="Username / Emp Code / Reg No" FontAttributes="Bold" />
+            <Entry Text="{Binding Username}"
+                   Placeholder="Enter Username, Emp Code, or Reg No" />
 
-            <Label Text="Username / Registration No" FontAttributes="Bold" />
-            <Entry Text="{Binding UsernameOrRegNo}"
-                   Placeholder="Enter Username or Reg No" />
-
-            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsPasswordVisible}">
-                <Label Text="Password" FontAttributes="Bold" />
-                <Entry Text="{Binding Password}"
-                       IsPassword="True"
-                       Placeholder="Enter Password" />
-            </VerticalStackLayout>
+            <Label Text="Password" FontAttributes="Bold" />
+            <Entry Text="{Binding Password}"
+                   IsPassword="True"
+                   Placeholder="Enter Password" />
 
             <Label Text="{Binding ErrorMessage}"
                    TextColor="Red"
