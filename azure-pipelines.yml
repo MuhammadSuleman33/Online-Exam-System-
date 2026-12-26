@@ -1,0 +1,59 @@
+trigger:
+  tags:
+    include: ['v*']
+pr: none
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  PROJECT: MyApp/MyApp.csproj   # change this
+
+steps:
+- task: UseDotNet@2
+  inputs:
+    packageType: sdk
+    version: 10.0.x
+
+- task: JavaToolInstaller@0
+  inputs:
+    versionSpec: '21'
+    jdkArchitectureOption: x64
+    jdkSourceOption: PreInstalled
+
+- pwsh: dotnet workload install maui
+  displayName: Install MAUI
+
+- task: DownloadSecureFile@1
+  name: keystore
+  inputs:
+    secureFile: app.keystore
+
+- pwsh: >
+    dotnet publish $env:PROJECT -f net10.0-android -c Release -o out/android
+    -p:AndroidKeyStore=true
+    "-p:AndroidSigningKeyStore=$(keystore.secureFilePath)"
+    "-p:AndroidSigningKeyAlias=$env:KEY_ALIAS"
+    -p:AndroidSigningKeyPass=env:KEY_PASS
+    -p:AndroidSigningStorePass=env:KEY_PASS
+  displayName: Build Android
+  env:
+    KEY_PASS: $(KEY_PASS)
+
+- pwsh: |
+    dotnet publish $env:PROJECT -f net10.0-windows10.0.19041.0 -c Release -o out/windows -p:RuntimeIdentifierOverride=win-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true --self-contained
+    New-Item -ItemType Directory -Force out/release
+    Copy-Item out/android/*-Signed.apk, out/android/*-Signed.aab out/release
+    Compress-Archive out/windows/* out/release/windows-x64.zip
+  displayName: Build Windows and collect files
+
+- publish: out/release
+  artifact: apps
+
+- task: GitHubRelease@1
+  inputs:
+    gitHubConnection: github-connection
+    repositoryName: $(Build.Repository.Name)
+    action: create
+    tagSource: gitTag
+    assets: out/release/*
