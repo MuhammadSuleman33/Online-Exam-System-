@@ -31,7 +31,22 @@
                     <Picker Title="Select Exam Code" ItemsSource="{Binding Exams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedExam}" />
                     <Picker Title="Select Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
                     <Picker Title="Select Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
-                    <Picker Title="Select Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedSubject}" />
+                    <!-- Set Paper Info section -->
+                    <Picker Title="Select Subject"
+        ItemsSource="{Binding Subjects}"
+        ItemDisplayBinding="{Binding SubjectName}"
+        SelectedItem="{Binding SelectedSubject}" />
+                    <Label Text="{Binding SelectedSubjectQuotaText}"
+       FontSize="13"
+       FontAttributes="Bold"
+       TextColor="#0F766E"
+       IsVisible="{Binding HasSelectedSubjectQuota}" />
+
+                    <!-- View Paper Info filter section -->
+                    <Picker Title="Subject"
+
+        ItemDisplayBinding="{Binding SubjectName}"
+        SelectedItem="{Binding SelectedFilterSubject}" />
                     <Picker Title="Select Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding SelectedGroup}" />
                     <Picker Title="Select Teacher" ItemsSource="{Binding Teachers}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedTeacher}" />
 
@@ -57,7 +72,7 @@
                     <Label Text="View Paper Info" FontSize="18" FontAttributes="Bold" />
 
                     <Picker Title="Exam Code" ItemsSource="{Binding FilterExams}" ItemDisplayBinding="{Binding ExamCode}" SelectedItem="{Binding SelectedFilterExam}" />
-                    <Picker Title="Subject" ItemsSource="{Binding FilterSubjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding SelectedFilterSubject}" />
+                    <Picker Title="Subject" ItemsSource="{Binding FilterSubjects}" ItemDisplayBinding="{Binding SubjectDisplayText}" SelectedItem="{Binding SelectedFilterSubject}" />
 
                     <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
                         <Button Text="Search" Command="{Binding SearchAllocationsCommand}" BackgroundColor="#2563EB" TextColor="White" WidthRequest="110" />
@@ -69,46 +84,50 @@
                         <Label Text="Subject List" TextColor="White" FontSize="16" FontAttributes="Bold" />
                     </Border>
 
-                    <!-- 12-Column Horizontal Table Matching Reference Layout -->
+                    <!-- 13-Column Horizontal Table -->
                     <ScrollView Orientation="Horizontal">
                         <VerticalStackLayout Spacing="2">
-                            <Grid ColumnDefinitions="50,100,130,80,140,90,115,135,70,90,80,130"
+                            <Grid ColumnDefinitions="50,100,130,80,140,80,90,115,135,70,90,80,130"
                                   ColumnSpacing="8" Padding="8" BackgroundColor="#F1F5F9">
                                 <Label Text="Sr.No" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="1" Text="Exam Code" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="2" Text="Degree" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="3" Text="Semester" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="4" Text="Subject" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="5" Text="Group" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="6" Text="Total Question" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="7" Text="Attempted Question" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="8" Text="PP" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="9" Text="Lock" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="10" Text="Status" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="11" Text="Action" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
+                                <Label Grid.Column="5" Text="Cr.Hrs" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="6" Text="Group" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="7" Text="Total Question" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="8" Text="Attempted Question" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="9" Text="PP" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="10" Text="Lock" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="11" Text="Status" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="12" Text="Action" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
                             </Grid>
 
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Allocations}" Spacing="4">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="models:SubjectAllocationModel">
-                                        <Grid ColumnDefinitions="50,100,130,80,140,90,115,135,70,90,80,130"
+                                        <Grid ColumnDefinitions="50,100,130,80,140,80,90,115,135,70,90,80,130"
                                               ColumnSpacing="8" Padding="8,6">
                                             <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
                                             <Label Grid.Column="1" Text="{Binding ExamCode}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
                                             <Label Grid.Column="2" Text="{Binding DegreeName}" FontSize="13" VerticalOptions="Center" />
                                             <Label Grid.Column="3" Text="{Binding SemesterNo}" FontSize="13" VerticalOptions="Center" />
                                             <Label Grid.Column="4" Text="{Binding SubjectName}" FontSize="13" VerticalOptions="Center" />
-                                            <Label Grid.Column="5" Text="{Binding GroupName}" FontSize="13" VerticalOptions="Center" />
-                                            <Label Grid.Column="6" Text="{Binding TotalQuestion}" FontSize="13" VerticalOptions="Center" />
-                                            <Label Grid.Column="7" Text="{Binding AttemptedQuestion}" FontSize="13" VerticalOptions="Center" />
-                                            <Label Grid.Column="8" Text="{Binding PpStatus}" FontSize="13" VerticalOptions="Center" />
-                                            <Label Grid.Column="9" Text="{Binding LockText}" FontSize="13" TextColor="#D97706" VerticalOptions="Center" />
-                                            <Label Grid.Column="10" Text="{Binding StatusText}" FontSize="13" TextColor="#059669" VerticalOptions="Center" />
-                                            <HorizontalStackLayout Grid.Column="11" Spacing="4">
+                                            <Label Grid.Column="5" Text="{Binding CreditHours}" FontSize="13" FontAttributes="Bold" TextColor="#0F766E" VerticalOptions="Center" />
+                                            <Label Grid.Column="6" Text="{Binding GroupName}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="7" Text="{Binding TotalQuestion}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="8" Text="{Binding AttemptedQuestion}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="9" Text="{Binding PpStatus}" FontSize="13" VerticalOptions="Center" />
+                                            <Label Grid.Column="10" Text="{Binding LockText}" FontSize="13" TextColor="#D97706" VerticalOptions="Center" />
+                                            <Label Grid.Column="11" Text="{Binding StatusText}" FontSize="13" TextColor="#059669" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Grid.Column="12" Spacing="4">
                                                 <Button Text="Lock" FontSize="12" Padding="8,2" HeightRequest="32" BackgroundColor="#F59E0B" TextColor="White"
+                                                        x:DataType="{x:Null}"
                                                         Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.ToggleLockCommand}"
                                                         CommandParameter="{Binding .}" />
                                                 <Button Text="Del" FontSize="12" Padding="8,2" HeightRequest="32" BackgroundColor="#DC2626" TextColor="White"
+                                                        x:DataType="{x:Null}"
                                                         Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteAllocationCommand}"
                                                         CommandParameter="{Binding .}" />
                                             </HorizontalStackLayout>

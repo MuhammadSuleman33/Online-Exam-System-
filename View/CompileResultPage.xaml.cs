@@ -5,6 +5,7 @@ namespace Online_Exam.View;
 public partial class CompileResultPage : ContentPage
 {
     private readonly CompileResultViewModel _vm;
+    private bool _hasLoadedOnce;
 
     public CompileResultPage(CompileResultViewModel vm)
     {
@@ -15,6 +16,10 @@ public partial class CompileResultPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        if (_hasLoadedOnce && _vm.Degrees.Count > 0)
+            return;
+
+        _hasLoadedOnce = true;
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             await Task.Delay(100);

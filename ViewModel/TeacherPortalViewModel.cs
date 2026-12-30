@@ -10,6 +10,8 @@ namespace Online_Exam.ViewModel;
 public partial class TeacherPortalViewModel : BaseRoleViewModel
 {
     private readonly Database _db;
+    private List<TeacherAllocationScopeModel> _teacherAllocations = new();
+    private bool _isApplyingCascade;
 
     public TeacherPortalViewModel(Database db)
     {
@@ -20,7 +22,7 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
     [ObservableProperty] private string activeSection = "AddPaper";
     [ObservableProperty] private bool isBusy;
 
-    // Lookups
+    // Lookups (strictly scoped to teacher allocations)
     public ObservableCollection<ExamModel> Exams { get; } = new();
     public ObservableCollection<DegreeModel> Degrees { get; } = new();
     public ObservableCollection<SemesterModel> Semesters { get; } = new();
@@ -68,32 +70,205 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         {
             IsBusy = true;
             int? teacherId = UserSession.CurrentTeacher?.TeacherId;
+            if (!teacherId.HasValue || teacherId.Value <= 0)
+            {
+                ClearAllocatedLookups();
+                AddedPapers.Clear();
+                LockedPapers.Clear();
+                AttendancePapers.Clear();
+                await Shell.Current.DisplayAlertAsync("Session", "Teacher allocation context is missing.", "OK");
+                return;
+            }
 
             Exams.Clear();
             foreach (var e in await _db.GetAllExamsAsync()) Exams.Add(e);
 
-            Degrees.Clear();
-            foreach (var d in await _db.GetAllDegreesAsync()) Degrees.Add(d);
-
-            Semesters.Clear();
-            foreach (var s in await _db.GetAllSemestersAsync()) Semesters.Add(s);
-
-            Subjects.Clear();
-            foreach (var sub in await _db.GetSubjectsAsync()) Subjects.Add(sub);
-
-            Groups.Clear();
-            foreach (var g in await _db.GetSubjectGroupsAsync()) Groups.Add((SubjectGroupModel)g);
+            _teacherAllocations = await _db.GetTeacherAllocatedScopesAsync(teacherId.Value);
+            RebuildDegreesFromAllocations();
 
             await RefreshPaperListsAsync(teacherId);
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private void ClearAllocatedLookups()
+    {
+        _isApplyingCascade = true;
+        try
+        {
+            SelectedDegree = null;
+            SelectedSemester = null;
+            SelectedSubject = null;
+            SelectedGroup = null;
+
+            Degrees.Clear();
+            Semesters.Clear();
+            Subjects.Clear();
+            Groups.Clear();
+        }
+        finally
+        {
+            _isApplyingCascade = false;
+        }
+    }
+
+    private void RebuildDegreesFromAllocations()
+    {
+        _isApplyingCascade = true;
+        try
+        {
+            SelectedDegree = null;
+            SelectedSemester = null;
+            SelectedSubject = null;
+            SelectedGroup = null;
+
+            Degrees.Clear();
+            Semesters.Clear();
+            Subjects.Clear();
+            Groups.Clear();
+
+            var allocatedDegrees = _teacherAllocations
+                .GroupBy(a => a.DegreeId)
+                .Select(g => g.First())
+                .OrderBy(a => a.DegreeName)
+                .Select(a => new DegreeModel
+                {
+                    DegreeId = a.DegreeId,
+                    DegreeName = a.DegreeName
+                });
+
+            foreach (var d in allocatedDegrees) Degrees.Add(d);
+        }
+        finally
+        {
+            _isApplyingCascade = false;
+        }
+    }
+
+    partial void OnSelectedDegreeChanged(DegreeModel? value)
+    {
+        if (_isApplyingCascade) return;
+
+        _isApplyingCascade = true;
+        try
+        {
+            SelectedSemester = null;
+            SelectedSubject = null;
+            SelectedGroup = null;
+
+            Semesters.Clear();
+            Subjects.Clear();
+            Groups.Clear();
+
+            if (value == null) return;
+
+            var allocatedSemesters = _teacherAllocations
+                .Where(a => a.DegreeId == value.DegreeId)
+                .GroupBy(a => a.SemesterId)
+                .Select(g => g.First())
+                .OrderBy(a => a.SemesterNo)
+                .Select(a => new SemesterModel
+                {
+                    SemesterId = a.SemesterId,
+                    SemesterNo = a.SemesterNo
+                });
+
+            foreach (var s in allocatedSemesters) Semesters.Add(s);
+        }
+        finally
+        {
+            _isApplyingCascade = false;
+        }
+    }
+
+    partial void OnSelectedSemesterChanged(SemesterModel? value)
+    {
+        if (_isApplyingCascade) return;
+
+        _isApplyingCascade = true;
+        try
+        {
+            SelectedSubject = null;
+            SelectedGroup = null;
+
+            Subjects.Clear();
+            Groups.Clear();
+
+            if (SelectedDegree == null || value == null) return;
+
+            var allocatedSubjects = _teacherAllocations
+                .Where(a => a.DegreeId == SelectedDegree.DegreeId &&
+                            a.SemesterId == value.SemesterId)
+                .GroupBy(a => a.SubjectId)
+                .Select(g => g.First())
+                .OrderBy(a => a.SubjectName)
+                .Select(a => new SubjectModel
+                {
+                    SubjectId = a.SubjectId,
+                    SubjectCode = a.SubjectCode,
+                    SubjectName = a.SubjectName,
+                    DegreeId = a.DegreeId,
+                    DegreeName = a.DegreeName,
+                    SemesterId = a.SemesterId,
+                    SemesterNo = a.SemesterNo
+                });
+
+            foreach (var sub in allocatedSubjects) Subjects.Add(sub);
+        }
+        finally
+        {
+            _isApplyingCascade = false;
+        }
+    }
+
+    partial void OnSelectedSubjectChanged(SubjectModel? value)
+    {
+        if (_isApplyingCascade) return;
+
+        _isApplyingCascade = true;
+        try
+        {
+            SelectedGroup = null;
+            Groups.Clear();
+
+            if (SelectedDegree == null || SelectedSemester == null || value == null) return;
+
+            var allocatedGroups = _teacherAllocations
+                .Where(a => a.DegreeId == SelectedDegree.DegreeId &&
+                            a.SemesterId == SelectedSemester.SemesterId &&
+                            a.SubjectId == value.SubjectId &&
+                            a.GroupId.HasValue)
+                .GroupBy(a => a.GroupId!.Value)
+                .Select(g => g.First())
+                .OrderBy(a => a.GroupName)
+                .Select(a => new SubjectGroupModel
+                {
+                    GroupId = a.GroupId!.Value,
+                    GroupName = a.GroupName
+                });
+
+            foreach (var g in allocatedGroups) Groups.Add(g);
+        }
+        finally
+        {
+            _isApplyingCascade = false;
+        }
+    }
+
+    private bool IsSelectionAllocated(int degreeId, int semesterId, int subjectId, int? groupId)
+    {
+        return _teacherAllocations.Any(a =>
+            a.DegreeId == degreeId &&
+            a.SemesterId == semesterId &&
+            a.SubjectId == subjectId &&
+            (!groupId.HasValue || a.GroupId == groupId));
     }
 
     private async Task RefreshPaperListsAsync(int? teacherId)
@@ -120,13 +295,15 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
 
     private TeacherPaperItemModel? FindMatchingPaper()
     {
+        if (SelectedExam == null || SelectedDegree == null || SelectedSemester == null || SelectedSubject == null)
+            return null;
+
         return AddedPapers.FirstOrDefault(p =>
-            (SelectedExam == null || p.ExamId == SelectedExam.ExamId) &&
-            (SelectedDegree == null || p.DegreeId == SelectedDegree.DegreeId) &&
-            (SelectedSemester == null || p.SemesterId == SelectedSemester.SemesterId) &&
-            (SelectedSubject == null || p.SubjectId == SelectedSubject.SubjectId) &&
-            (SelectedGroup == null || p.GroupId == SelectedGroup.GroupId))
-            ?? AddedPapers.FirstOrDefault();
+            p.ExamId == SelectedExam.ExamId &&
+            p.DegreeId == SelectedDegree.DegreeId &&
+            p.SemesterId == SelectedSemester.SemesterId &&
+            p.SubjectId == SelectedSubject.SubjectId &&
+            (SelectedGroup == null || p.GroupId == SelectedGroup.GroupId));
     }
 
     // 1. Add Question Paper
@@ -135,7 +312,13 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
     {
         if (SelectedExam == null || SelectedDegree == null || SelectedSemester == null || SelectedSubject == null)
         {
-            await Shell.Current.DisplayAlert("Validation", "Please select Exam Code, Degree, Semester, and Subject.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Please select Exam Code, Degree, Semester, and Subject.", "OK");
+            return;
+        }
+
+        if (!IsSelectionAllocated(SelectedDegree.DegreeId, SelectedSemester.SemesterId, SelectedSubject.SubjectId, SelectedGroup?.GroupId))
+        {
+            await Shell.Current.DisplayAlertAsync("Access Denied", "Selected Degree, Semester, Subject, or Group is not allocated to you.", "OK");
             return;
         }
 
@@ -151,11 +334,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
                 UserSession.CurrentUser?.Id);
 
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Success", "Question paper added successfully.", "OK");
+            await Shell.Current.DisplayAlertAsync("Success", "Question paper added successfully.", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -176,7 +359,7 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("File Picker Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("File Picker Error", ex.Message, "OK");
         }
     }
 
@@ -185,13 +368,19 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
     {
         if (SelectedExam == null || SelectedDegree == null || SelectedSemester == null || SelectedSubject == null)
         {
-            await Shell.Current.DisplayAlert("Validation", "Please select Exam Code, Degree, Semester, and Subject.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Please select Exam Code, Degree, Semester, and Subject.", "OK");
+            return;
+        }
+
+        if (!IsSelectionAllocated(SelectedDegree.DegreeId, SelectedSemester.SemesterId, SelectedSubject.SubjectId, SelectedGroup?.GroupId))
+        {
+            await Shell.Current.DisplayAlertAsync("Access Denied", "Selected Degree, Semester, Subject, or Group is not allocated to you.", "OK");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(_selectedUploadFilePath) || !File.Exists(_selectedUploadFilePath))
         {
-            await Shell.Current.DisplayAlert("Validation", "Please choose a question paper file first.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Please choose a question paper file first.", "OK");
             return;
         }
 
@@ -210,13 +399,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
             int order = 1;
             int imported = 0;
 
-            while (!reader.EndOfStream)
+            while (await reader.ReadLineAsync() is { } line)
             {
-                var line = await reader.ReadLineAsync();
                 if (string.IsNullOrWhiteSpace(line)) continue;
                 if (line.StartsWith("Question", StringComparison.OrdinalIgnoreCase)) continue;
 
-                // Expected CSV format: QuestionText|OptionA|OptionB|OptionC|OptionD|CorrectOption (or comma-separated if 6 parts)
                 string[] parts = line.Contains('|') ? line.Split('|') : line.Split(',');
                 if (parts.Length < 6) continue;
 
@@ -235,11 +422,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
             SelectedUploadFileName = "No file chosen";
             _selectedUploadFilePath = null;
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Upload Complete", $"Uploaded paper with {imported} question(s).", "OK");
+            await Shell.Current.DisplayAlertAsync("Upload Complete", $"Uploaded paper with {imported} question(s).", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Upload Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Upload Error", ex.Message, "OK");
         }
     }
 
@@ -258,14 +445,14 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
     {
         if (string.IsNullOrWhiteSpace(TryRunPasswordInput))
         {
-            await Shell.Current.DisplayAlert("Validation", "Please enter a Try Run Password.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Please enter a Try Run Password.", "OK");
             return;
         }
 
         var target = FindMatchingPaper();
         if (target == null)
         {
-            await Shell.Current.DisplayAlert("Not Found", "No matching question paper found.", "OK");
+            await Shell.Current.DisplayAlertAsync("Not Found", "No matching allocated question paper found.", "OK");
             return;
         }
 
@@ -274,11 +461,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
             await _db.SetTryRunPasswordAsync(target.PaperId, TryRunPasswordInput.Trim());
             TryRunPasswordInput = string.Empty;
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Success", "Try Run Password set successfully.", "OK");
+            await Shell.Current.DisplayAlertAsync("Success", "Try Run Password set successfully.", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -288,14 +475,14 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
     {
         if (string.IsNullOrWhiteSpace(TryRunPasswordInput))
         {
-            await Shell.Current.DisplayAlert("Validation", "Please enter the Try Run Password.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Please enter the Try Run Password.", "OK");
             return;
         }
 
         var target = FindMatchingPaper();
         if (target == null)
         {
-            await Shell.Current.DisplayAlert("Not Found", "No matching paper found.", "OK");
+            await Shell.Current.DisplayAlertAsync("Not Found", "No matching allocated paper found.", "OK");
             return;
         }
 
@@ -317,7 +504,7 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Try Run Failed", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Try Run Failed", ex.Message, "OK");
         }
     }
 
@@ -328,11 +515,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         var target = FindMatchingPaper();
         if (target == null)
         {
-            await Shell.Current.DisplayAlert("Not Found", "No matching paper found to lock.", "OK");
+            await Shell.Current.DisplayAlertAsync("Not Found", "No matching allocated paper found to lock.", "OK");
             return;
         }
 
-        bool confirm = await Shell.Current.DisplayAlert(
+        bool confirm = await Shell.Current.DisplayAlertAsync(
             "Lock Paper",
             $"Lock {target.SubjectName} ({target.ExamCode})? Editing will be disabled.",
             "Lock",
@@ -343,11 +530,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         {
             await _db.LockTeacherPaperAsync(target.PaperId);
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Locked", "Question paper has been locked.", "OK");
+            await Shell.Current.DisplayAlertAsync("Locked", "Question paper has been locked.", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -362,7 +549,13 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
 
         if (src == null || CopyTargetDegree == null || CopyTargetSemester == null || CopyTargetSubject == null)
         {
-            await Shell.Current.DisplayAlert("Validation", "Select source paper/fields and target Degree, Semester, and Subject.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Select source paper/fields and target Degree, Semester, and Subject.", "OK");
+            return;
+        }
+
+        if (!IsSelectionAllocated(CopyTargetDegree.DegreeId, CopyTargetSemester.SemesterId, CopyTargetSubject.SubjectId, CopyTargetGroup?.GroupId))
+        {
+            await Shell.Current.DisplayAlertAsync("Access Denied", "Target Degree, Semester, Subject, or Group is not allocated to you.", "OK");
             return;
         }
 
@@ -378,11 +571,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
                 UserSession.CurrentUser?.Id);
 
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Copied", "Paper and questions copied to target selection.", "OK");
+            await Shell.Current.DisplayAlertAsync("Copied", "Paper and questions copied to target selection.", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Copy Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Copy Error", ex.Message, "OK");
         }
     }
 
@@ -393,7 +586,7 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         var target = FindMatchingPaper();
         if (target == null)
         {
-            await Shell.Current.DisplayAlert("Not Found", "No matching paper found.", "OK");
+            await Shell.Current.DisplayAlertAsync("Not Found", "No matching allocated paper found.", "OK");
             return;
         }
 
@@ -401,11 +594,11 @@ public partial class TeacherPortalViewModel : BaseRoleViewModel
         {
             await _db.MarkPaperAttendanceAsync(target.PaperId, UserSession.CurrentUser?.Id);
             await RefreshPaperListsAsync(UserSession.CurrentTeacher?.TeacherId);
-            await Shell.Current.DisplayAlert("Attendance Marked", $"Attendance marked for {target.SubjectName} ({target.ExamCode}).", "OK");
+            await Shell.Current.DisplayAlertAsync("Attendance Marked", $"Attendance marked for {target.SubjectName} ({target.ExamCode}).", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }

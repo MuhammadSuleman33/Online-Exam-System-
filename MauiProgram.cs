@@ -54,6 +54,7 @@ public static class MauiProgram
         // Teacher Examination Portal ViewModels & Views
         builder.Services.AddTransient<TeacherExaminationViewModel>();
         builder.Services.AddTransient<ViewQuestionPaperViewModel>();
+        builder.Services.AddTransient<ViewModel.AddQuestionEntryViewModel>();
 
         builder.Services.AddTransient<AddQuestionPaperPage>();
         builder.Services.AddTransient<UploadQuestionPaperPage>();
@@ -65,6 +66,18 @@ public static class MauiProgram
         builder.Services.AddTransient<CopyPaperPage>();
         builder.Services.AddTransient<AddStudentAttendancePage>();
         builder.Services.AddTransient<TryRunSessionPage>();
+        builder.Services.AddTransient<AddQuestionEntryPage>();
+
+        builder.Services.AddTransient<TryRunSessionViewModel>();
+
+        builder.Services.AddTransient<ExamSelectionViewModel>();
+        builder.Services.AddTransient<ExamSelectionPage>();
+        builder.Services.AddTransient<ExamStartConfirmViewModel>();
+        builder.Services.AddTransient<ExamStartConfirmPage>();
+        builder.Services.AddTransient<ExamSessionViewModel>();
+        builder.Services.AddTransient<ExamSessionPage>();
+        builder.Services.AddTransient<ExamResultViewModel>();
+        builder.Services.AddTransient<ExamResultPage>();
 
         return builder.Build();
     }

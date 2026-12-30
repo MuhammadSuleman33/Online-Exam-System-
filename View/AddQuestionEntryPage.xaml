@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             xmlns:models="clr-namespace:Online_Exam.Models"
+             x:Class="Online_Exam.View.AddQuestionEntryPage"
+             x:DataType="vm:AddQuestionEntryViewModel"
+             Title="Add Questions">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Border Padding="14" StrokeShape="RoundRectangle 10" BackgroundColor="#EFF6FF">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding PaperTitle}" FontSize="17" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    <Label Text="{Binding QuotaSummary}" FontSize="13" FontAttributes="Bold" TextColor="#0F766E" />
+                    <Label Text="{Binding QuestionNumber, StringFormat='Question {0}'}" FontSize="15" FontAttributes="Bold" TextColor="#2563EB" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Question Text" FontAttributes="Bold" />
+                    <Editor Text="{Binding QuestionText}"
+                            Placeholder="Enter question..."
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="80" />
+
+                    <Label Text="Option A" FontAttributes="Bold" />
+                    <Entry Text="{Binding OptionA}" Placeholder="Enter option A" />
+
+                    <Label Text="Option B" FontAttributes="Bold" />
+                    <Entry Text="{Binding OptionB}" Placeholder="Enter option B" />
+
+                    <Label Text="Option C" FontAttributes="Bold" />
+                    <Entry Text="{Binding OptionC}" Placeholder="Enter option C" />
+
+                    <Label Text="Option D" FontAttributes="Bold" />
+                    <Entry Text="{Binding OptionD}" Placeholder="Enter option D" />
+
+                    <Label Text="Correct Answer" FontAttributes="Bold" />
+                    <Picker Title="Select Correct Option"
+                            ItemsSource="{Binding AnswerOptions}"
+                            SelectedItem="{Binding CorrectOption}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+                        <Button Text="Next"
+                                Command="{Binding NextQuestionCommand}"
+                                BackgroundColor="#2563EB"
+                                TextColor="White"
+                                FontAttributes="Bold" />
+                        <Button Grid.Column="1"
+                                Text="Finish"
+                                Command="{Binding FinishPaperCommand}"
+                                BackgroundColor="#0F766E"
+                                TextColor="White"
+                                FontAttributes="Bold" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="12" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding SavedQuestions.Count, StringFormat='Saved Questions ({0})'}"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#1E3A8A" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding SavedQuestions}" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:EditableQuestionModel">
+                                <Border Padding="10" StrokeShape="RoundRectangle 8" BackgroundColor="#F8FAFC">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding SrNo, StringFormat='Q{0}: '}" FontSize="12" TextColor="#475569" />
+                                        <Label Text="{Binding QuestionText}" FontAttributes="Bold" />
+                                        <Label Text="{Binding CorrectOption, StringFormat='Answer: {0}'}" FontSize="12" TextColor="#0F766E" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

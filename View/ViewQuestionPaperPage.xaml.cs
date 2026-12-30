@@ -1,4 +1,5 @@
-﻿using Online_Exam.ViewModel;
+﻿using Online_Exam.Models;
+using Online_Exam.ViewModel;
 
 namespace Online_Exam.View;
 
@@ -15,6 +16,9 @@ public partial class ViewQuestionPaperPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        if (UserSession.SelectedTeacherPaper == null)
+            return;
+
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             await Task.Delay(100);

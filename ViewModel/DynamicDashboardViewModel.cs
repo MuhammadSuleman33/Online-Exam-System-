@@ -45,6 +45,7 @@ public partial class DynamicDashboardViewModel : ObservableObject
     [ObservableProperty] private int studentPapersCount;
     [ObservableProperty] private int studentSubjectsCount;
     public ObservableCollection<StudentAvailablePaperModel> StudentAvailablePapers { get; } = new();
+    public ObservableCollection<StudentEnrolledExamItem> StudentEnrolledExams { get; } = new();
     public ObservableCollection<SubjectModel> StudentSubjects { get; } = new();
     public ObservableCollection<TeacherModel> StudentTeachers { get; } = new();
 
@@ -116,19 +117,47 @@ public partial class DynamicDashboardViewModel : ObservableObject
 
                 if (st != null)
                 {
-                    var available = await _db.GetAvailablePapersForStudentAsync(st.StudentId);
-                    StudentAvailablePapers.Clear();
-                    foreach (var ap in available) StudentAvailablePapers.Add(ap);
-                    StudentPapersCount = available.Count;
+                    // 1. Enrolled exams/subjects strictly scoped to the student's current semester
+                    var enrolledExams = await _db.GetStudentEnrolledExamsAsync(st.StudentId);
+                    var scopedExams = enrolledExams
+                        .Where(e => e.SemesterId <= 0 || e.SemesterId == st.SemesterId)
+                        .ToList();
 
+                    StudentEnrolledExams.Clear();
+                    foreach (var exItem in scopedExams) StudentEnrolledExams.Add(exItem);
+
+                    // Keep Subjects list aligned with scoped semester enrollments
+                    var enrolledSubjectIds = scopedExams.Select(e => e.SubjectId).ToHashSet();
                     var subjects = await _db.GetSubjectsByStudentAsync(st.StudentId);
-                    StudentSubjects.Clear();
-                    foreach (var sub in subjects) StudentSubjects.Add(sub);
-                    StudentSubjectsCount = subjects.Count;
+                    var scopedSubjects = enrolledSubjectIds.Count > 0
+                        ? subjects.Where(s => enrolledSubjectIds.Contains(s.SubjectId)).ToList()
+                        : subjects;
 
+                    StudentSubjects.Clear();
+                    foreach (var sub in scopedSubjects) StudentSubjects.Add(sub);
+                    StudentSubjectsCount = StudentSubjects.Count;
+
+                    // Available papers (scoped to enrolled subjects when present)
+                    var available = await _db.GetAvailablePapersForStudentAsync(st.StudentId);
+                    var scopedPapers = enrolledSubjectIds.Count > 0
+                        ? available.Where(p => enrolledSubjectIds.Contains(p.SubjectId)).ToList()
+                        : available;
+
+                    StudentAvailablePapers.Clear();
+                    foreach (var ap in scopedPapers) StudentAvailablePapers.Add(ap);
+                    StudentPapersCount = scopedExams.Count(e => e.IsPaperScheduled) > 0
+                        ? scopedExams.Count(e => e.IsPaperScheduled)
+                        : scopedPapers.Count;
+
+                    // Teachers: deduplicate by TeacherId so unrelated faculty don't clutter the panel
                     var teachers = await _db.GetTeachersByStudentAsync(st.StudentId);
+                    var distinctTeachers = teachers
+                        .GroupBy(t => t.TeacherId > 0 ? t.TeacherId.ToString() : t.Name)
+                        .Select(g => g.First())
+                        .ToList();
+
                     StudentTeachers.Clear();
-                    foreach (var tc in teachers) StudentTeachers.Add(tc);
+                    foreach (var tc in distinctTeachers) StudentTeachers.Add(tc);
                 }
             }
         }
@@ -144,11 +173,14 @@ public partial class DynamicDashboardViewModel : ObservableObject
 
     // ==================== SAFE NAVIGATION HELPER ====================
 
-    private async Task NavigateSafeAsync(string route)
+    private async Task NavigateSafeAsync(string route, IDictionary<string, object>? parameters = null)
     {
         try
         {
-            await Shell.Current.GoToAsync(route);
+            if (parameters != null)
+                await Shell.Current.GoToAsync(route, parameters);
+            else
+                await Shell.Current.GoToAsync(route);
         }
         catch (Exception ex)
         {
@@ -158,29 +190,14 @@ public partial class DynamicDashboardViewModel : ObservableObject
 
     // ==================== ADMIN MODULE NAVIGATION ====================
 
-    [RelayCommand]
-    private Task GoToAddUserAsync() => NavigateSafeAsync(nameof(AddUserPage));
-
-    [RelayCommand]
-    private Task GoToExamCodeAsync() => NavigateSafeAsync(nameof(ExamCodePage));
-
-    [RelayCommand]
-    private Task GoToIpAddressAsync() => NavigateSafeAsync(nameof(IpAddressPage));
-
-    [RelayCommand]
-    private Task GoToSubjectAsync() => NavigateSafeAsync(nameof(ManageSubjectsPage));
-
-    [RelayCommand]
-    private Task GoToSubjectAllocationAsync() => NavigateSafeAsync(nameof(SubjectAllocationPage));
-
-    [RelayCommand]
-    private Task GoToCompileResultAsync() => NavigateSafeAsync(nameof(CompileResultPage));
-
-    [RelayCommand]
-    private Task GoToPaperDetailAsync() => NavigateSafeAsync(nameof(PaperDetailPage));
-
-    [RelayCommand]
-    private Task GoToUsersMonitoringAsync() => NavigateSafeAsync(nameof(UsersMonitoringPage));
+    [RelayCommand] private Task GoToAddUserAsync() => NavigateSafeAsync(nameof(AddUserPage));
+    [RelayCommand] private Task GoToExamCodeAsync() => NavigateSafeAsync(nameof(ExamCodePage));
+    [RelayCommand] private Task GoToIpAddressAsync() => NavigateSafeAsync(nameof(IpAddressPage));
+    [RelayCommand] private Task GoToSubjectAsync() => NavigateSafeAsync(nameof(ManageSubjectsPage));
+    [RelayCommand] private Task GoToSubjectAllocationAsync() => NavigateSafeAsync(nameof(SubjectAllocationPage));
+    [RelayCommand] private Task GoToCompileResultAsync() => NavigateSafeAsync(nameof(CompileResultPage));
+    [RelayCommand] private Task GoToPaperDetailAsync() => NavigateSafeAsync(nameof(PaperDetailPage));
+    [RelayCommand] private Task GoToUsersMonitoringAsync() => NavigateSafeAsync(nameof(UsersMonitoringPage));
 
     // ==================== ADMIN USER ACTIONS ====================
 
@@ -311,6 +328,39 @@ public partial class DynamicDashboardViewModel : ObservableObject
             "Exam Paper Info",
             $"Subject: {paper.SubjectName}\nExam Code: {paper.ExamCode}\nPaper ID: {paper.PaperId}\nStatus: Ready to Attempt",
             "Close");
+    }
+
+    [RelayCommand]
+    private async Task StartStudentExamAsync(StudentEnrolledExamItem? examItem)
+    {
+        if (examItem == null || UserSession.CurrentStudent == null) return;
+
+        if (examItem.AlreadyAttempted)
+        {
+            await Shell.Current.DisplayAlert("Already Submitted", "You have already completed this exam.", "OK");
+            return;
+        }
+
+        if (!examItem.IsPaperScheduled || examItem.PaperAllocationId <= 0)
+        {
+            await Shell.Current.DisplayAlert("Not Scheduled", "No active exam paper is scheduled for this subject yet.", "OK");
+            return;
+        }
+
+        var st = UserSession.CurrentStudent;
+        var navParams = new Dictionary<string, object>
+        {
+            ["DegreeName"] = st.DegreeName ?? string.Empty,
+            ["SubjectName"] = examItem.SubjectName,
+            ["GroupName"] = string.IsNullOrWhiteSpace(st.GroupName) ? "General" : st.GroupName,
+            ["SemesterNo"] = st.SemesterNo,
+            ["PaperAllocationId"] = examItem.PaperAllocationId,
+            ["TotalQuestions"] = examItem.TotalQuestions,
+            ["ScheduledStartDateTime"] = examItem.ScheduledStartDateTime ?? DateTime.Now
+        };
+
+        // Rename "ExamStartConfirmPage" to match your actual Shell route name for the pre-exam gate
+        await NavigateSafeAsync("ExamStartConfirmPage", navParams);
     }
 
     // ==================== LOGOUT ====================

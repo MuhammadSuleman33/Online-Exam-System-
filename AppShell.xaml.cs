@@ -29,5 +29,13 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(CopyPaperPage), typeof(CopyPaperPage));
         Routing.RegisterRoute(nameof(AddStudentAttendancePage), typeof(AddStudentAttendancePage));
         Routing.RegisterRoute(nameof(TryRunSessionPage), typeof(TryRunSessionPage));
+        Routing.RegisterRoute(nameof(AddQuestionEntryPage), typeof(AddQuestionEntryPage));
+
+        Routing.RegisterRoute(nameof(ExamSelectionPage), typeof(ExamSelectionPage));
+        Routing.RegisterRoute(nameof(ExamStartConfirmPage), typeof(ExamStartConfirmPage));
+        Routing.RegisterRoute(nameof(ExamSessionPage), typeof(ExamSessionPage));
+        Routing.RegisterRoute(nameof(ExamResultPage), typeof(ExamResultPage));
+
+
     }
 }

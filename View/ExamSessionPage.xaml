@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             x:Class="Online_Exam.View.ExamSessionPage"
+             x:DataType="vm:ExamSessionViewModel"
+             Title="{Binding SubjectName}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#EEF2FF">
+                    <VerticalStackLayout>
+                        <Label Text="Question Timer" FontSize="12" TextColor="#3730A3" />
+                        <Label Text="{Binding QuestionTimerText}" FontSize="22" FontAttributes="Bold" TextColor="#1E3A8A" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#FEF2F2">
+                    <VerticalStackLayout>
+                        <Label Text="Total Remaining" FontSize="12" TextColor="#991B1B" />
+                        <Label Text="{Binding TotalTimerText}" FontSize="22" FontAttributes="Bold" TextColor="#DC2626" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Label Text="{Binding ProgressText}" FontSize="14" FontAttributes="Bold" TextColor="Gray" />
+
+            <Border Padding="16" StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding CurrentQuestionText}" FontSize="18" FontAttributes="Bold" />
+
+                    <VerticalStackLayout RadioButtonGroup.GroupName="McqOptions" Spacing="8">
+                        <RadioButton Content="{Binding OptionAText}" Value="A" IsChecked="{Binding IsOptionA}" />
+                        <RadioButton Content="{Binding OptionBText}" Value="B" IsChecked="{Binding IsOptionB}" />
+                        <RadioButton Content="{Binding OptionCText}" Value="C" IsChecked="{Binding IsOptionC}" />
+                        <RadioButton Content="{Binding OptionDText}" Value="D" IsChecked="{Binding IsOptionD}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="{Binding ActionButtonText}"
+                    BackgroundColor="#1E3A8A"
+                    TextColor="White"
+                    HeightRequest="50"
+                    FontAttributes="Bold"
+                    Command="{Binding NextOrFinishCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

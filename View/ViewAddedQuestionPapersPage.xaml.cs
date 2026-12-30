@@ -5,6 +5,8 @@ namespace Online_Exam.View;
 public partial class ViewAddedQuestionPapersPage : ContentPage
 {
     private readonly TeacherExaminationViewModel _vm;
+    private bool _hasLoadedOnce;
+    private bool _isLoading;
 
     public ViewAddedQuestionPapersPage(TeacherExaminationViewModel vm)
     {
@@ -12,13 +14,29 @@ public partial class ViewAddedQuestionPapersPage : ContentPage
         BindingContext = _vm = vm;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        MainThread.BeginInvokeOnMainThread(async () =>
+
+        if (_isLoading || (_hasLoadedOnce && _vm.AddedPapers.Count > 0))
+            return;
+
+        try
         {
-            await Task.Delay(100);
-            await _vm.LoadDataAsync();
-        });
+            _isLoading = true;
+            await Dispatcher.DispatchAsync(async () =>
+            {
+                await _vm.LoadDataAsync();
+                _hasLoadedOnce = true;
+            });
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", ex.Message, "OK");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 }

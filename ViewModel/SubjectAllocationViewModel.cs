@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Online_Exam.Models;
 using Online_Exam.Services;
 using System.Collections.ObjectModel;
-using static Online_Exam.Models.DeviceNetworkHelper;
 
 namespace Online_Exam.ViewModel;
 
@@ -42,6 +41,33 @@ public partial class SubjectAllocationViewModel : BaseRoleViewModel
     [ObservableProperty] private ExamModel? selectedFilterExam;
     [ObservableProperty] private SubjectModel? selectedFilterSubject;
     [ObservableProperty] private bool isBusy;
+
+    public bool HasSelectedSubjectQuota => SelectedSubject != null && SelectedSubject.SubjectId > 0;
+
+    public string SelectedSubjectQuotaText
+    {
+        get
+        {
+            if (SelectedSubject == null || SelectedSubject.SubjectId <= 0)
+                return string.Empty;
+
+            int required = SelectedSubject.CreditHours switch
+            {
+                2 => 30,
+                3 => 40,
+                4 => 50,
+                _ => 0
+            };
+
+            return $"Credit Hours: {SelectedSubject.CreditHours} | Required Questions: {required}";
+        }
+    }
+
+    partial void OnSelectedSubjectChanged(SubjectModel? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedSubjectQuota));
+        OnPropertyChanged(nameof(SelectedSubjectQuotaText));
+    }
 
     [RelayCommand]
     public async Task LoadDataAsync()
@@ -90,7 +116,7 @@ public partial class SubjectAllocationViewModel : BaseRoleViewModel
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
         finally
         {
@@ -104,7 +130,7 @@ public partial class SubjectAllocationViewModel : BaseRoleViewModel
         if (SelectedExam == null || SelectedDegree == null || SelectedSemester == null ||
             SelectedSubject == null || SelectedGroup == null || SelectedTeacher == null)
         {
-            await Shell.Current.DisplayAlert("Validation", "Select Exam Code, Degree, Semester, Subject, Group, and Teacher.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Select Exam Code, Degree, Semester, Subject, Group, and Teacher.", "OK");
             return;
         }
 
@@ -121,12 +147,12 @@ public partial class SubjectAllocationViewModel : BaseRoleViewModel
                 PaperStartTime,
                 UserSession.CurrentUser?.Id);
 
-            await Shell.Current.DisplayAlert("Success", "Paper info allocated successfully.", "OK");
+            await Shell.Current.DisplayAlertAsync("Success", "Paper info allocated successfully.", "OK");
             await SearchAllocationsInternalAsync();
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Database Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Database Error", ex.Message, "OK");
         }
     }
 

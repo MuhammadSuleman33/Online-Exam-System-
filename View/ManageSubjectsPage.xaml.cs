@@ -5,6 +5,7 @@ namespace Online_Exam.View;
 public partial class ManageSubjectsPage : ContentPage
 {
     private readonly SubjectViewModel _vm;
+    private bool _isLoading;
 
     public ManageSubjectsPage(SubjectViewModel vm)
     {
@@ -12,13 +13,21 @@ public partial class ManageSubjectsPage : ContentPage
         BindingContext = _vm = vm;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        MainThread.BeginInvokeOnMainThread(async () =>
+
+        if (_isLoading)
+            return;
+
+        try
         {
-            await Task.Delay(100);
-            await _vm.LoadDataAsync();
-        });
+            _isLoading = true;
+            await Dispatcher.DispatchAsync(async () => await _vm.LoadDataAsync());
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 }

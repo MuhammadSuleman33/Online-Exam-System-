@@ -10,17 +10,48 @@
             <Border Padding="14" StrokeShape="RoundRectangle 10">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Copy Paper" FontSize="18" FontAttributes="Bold" TextColor="#1E3A8A" />
+
                     <Label Text="Source" FontSize="15" FontAttributes="Bold" />
-                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopySourceDegree}" />
-                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopySourceSemester}" />
-                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopySourceSubject}" />
+                    <Picker Title="Degree"
+                            ItemsSource="{Binding CopyDegrees}"
+                            ItemDisplayBinding="{Binding DegreeName}"
+                            SelectedItem="{Binding CopySourceDegree}" />
+                    <Picker Title="Semester"
+                            ItemsSource="{Binding CopySourceSemesters}"
+                            ItemDisplayBinding="{Binding SemesterNo}"
+                            SelectedItem="{Binding CopySourceSemester}" />
+                    <Picker Title="Subject"
+                            ItemsSource="{Binding CopySourceSubjects}"
+                            ItemDisplayBinding="{Binding SubjectName}"
+                            SelectedItem="{Binding CopySourceSubject}" />
 
                     <Label Text="Copy Paper To" FontSize="15" FontAttributes="Bold" Margin="0,6,0,0" />
-                    <Picker Title="Degree" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding CopyTargetDegree}" />
-                    <Picker Title="Semester" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding CopyTargetSemester}" />
-                    <Picker Title="Subject" ItemsSource="{Binding Subjects}" ItemDisplayBinding="{Binding SubjectName}" SelectedItem="{Binding CopyTargetSubject}" />
-                    <Picker Title="Group" ItemsSource="{Binding Groups}" ItemDisplayBinding="{Binding GroupName}" SelectedItem="{Binding CopyTargetGroup}" />
-                    <Button Text="Submit" Command="{Binding SubmitCopyPaperCommand}" BackgroundColor="#7C3AED" TextColor="White" FontAttributes="Bold" />
+                    <Picker Title="Degree"
+                            ItemsSource="{Binding CopyDegrees}"
+                            ItemDisplayBinding="{Binding DegreeName}"
+                            SelectedItem="{Binding CopyTargetDegree}" />
+                    <Picker Title="Semester"
+                            ItemsSource="{Binding CopyTargetSemesters}"
+                            ItemDisplayBinding="{Binding SemesterNo}"
+                            SelectedItem="{Binding CopyTargetSemester}" />
+                    <Picker Title="Subject"
+                            ItemsSource="{Binding CopyTargetSubjects}"
+                            ItemDisplayBinding="{Binding SubjectName}"
+                            SelectedItem="{Binding CopyTargetSubject}" />
+                    <Label Text="{Binding CopyTargetSubject.RequiredQuestions, StringFormat='Target Required MCQs: {0}'}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#6D28D9" />
+                    <Picker Title="Group"
+                            ItemsSource="{Binding CopyTargetGroups}"
+                            ItemDisplayBinding="{Binding GroupName}"
+                            SelectedItem="{Binding CopyTargetGroup}" />
+
+                    <Button Text="Submit"
+                            Command="{Binding SubmitCopyPaperCommand}"
+                            BackgroundColor="#7C3AED"
+                            TextColor="White"
+                            FontAttributes="Bold" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

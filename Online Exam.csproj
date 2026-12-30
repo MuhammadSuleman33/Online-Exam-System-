@@ -65,6 +65,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<MauiXaml Update="View\AddQuestionEntryPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
 		<MauiXaml Update="View\AddQuestionPaperPage.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>

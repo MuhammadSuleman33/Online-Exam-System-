@@ -29,8 +29,14 @@
                     <Label Text="Subject Details" FontSize="19" FontAttributes="Bold" />
                     <Entry Text="{Binding SubjectCode}" FontSize="15" Placeholder="Subject Code (e.g., CS-301)" />
                     <Entry Text="{Binding SubjectName}" FontSize="15" Placeholder="Subject Name" />
-                    <Picker Title="Select Degree" FontSize="15" ItemsSource="{Binding Degrees}" ItemDisplayBinding="{Binding DegreeName}" SelectedItem="{Binding SelectedDegree}" />
-                    <Picker Title="Select Semester" FontSize="15" ItemsSource="{Binding Semesters}" ItemDisplayBinding="{Binding SemesterNo}" SelectedItem="{Binding SelectedSemester}" />
+
+                    <VerticalStackLayout Spacing="4">
+                        
+                        <Picker 
+                                ItemsSource="{Binding CreditHourOptions}"
+                                SelectedItem="{Binding SelectedCreditHours}" />
+                        
+                    </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Text="{Binding ButtonText}" FontSize="15" FontAttributes="Bold"
@@ -47,33 +53,37 @@
                     <Label Text="Subject List" FontSize="19" FontAttributes="Bold" TextColor="#1E3A8A" />
                     <ScrollView Orientation="Horizontal">
                         <VerticalStackLayout Spacing="2">
-                            <Grid ColumnDefinitions="55,90,170,115,120,150"
+                            <Grid ColumnDefinitions="55,90,170,85,115,120,150"
                                   ColumnSpacing="8" Padding="10" BackgroundColor="#1E3A8A">
                                 <Label Text="Sr.No" TextColor="White" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="1" Text="Subject ID" TextColor="White" FontSize="13" FontAttributes="Bold" />
                                 <Label Grid.Column="2" Text="Subject" TextColor="White" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="3" Text="Added Date" TextColor="White" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="4" Text="Added By" TextColor="White" FontSize="13" FontAttributes="Bold" />
-                                <Label Grid.Column="5" Text="Action" TextColor="White" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
+                                <Label Grid.Column="3" Text="Cr.Hrs" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="4" Text="Added Date" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="5" Text="Added By" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                <Label Grid.Column="6" Text="Action" TextColor="White" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" />
                             </Grid>
 
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Subjects}" Spacing="4">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="models:SubjectModel">
-                                        <Grid ColumnDefinitions="55,90,170,115,120,150"
+                                        <Grid ColumnDefinitions="55,90,170,85,115,120,150"
                                               ColumnSpacing="8" Padding="10,6" BackgroundColor="#F8FAFC">
                                             <Label Text="{Binding SrNo}" FontSize="13" VerticalOptions="Center" />
                                             <Label Grid.Column="1" Text="{Binding SubjectId}" FontSize="13" VerticalOptions="Center" />
                                             <Label Grid.Column="2" Text="{Binding SubjectName}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
-                                            <Label Grid.Column="3" Text="{Binding AddedDate, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="12" VerticalOptions="Center" />
-                                            <Label Grid.Column="4" Text="{Binding AddedByName}" FontSize="13" VerticalOptions="Center" />
-                                            <HorizontalStackLayout Grid.Column="5" Spacing="6">
+                                            <Label Grid.Column="3" Text="{Binding CreditHours}" FontSize="13" FontAttributes="Bold" TextColor="#0F766E" VerticalOptions="Center" />
+                                            <Label Grid.Column="4" Text="{Binding AddedDate, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="12" VerticalOptions="Center" />
+                                            <Label Grid.Column="5" Text="{Binding AddedByName}" FontSize="13" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Grid.Column="6" Spacing="6">
                                                 <Button Text="Update" FontSize="12" Padding="10,2" HeightRequest="34"
                                                         BackgroundColor="#2563EB" TextColor="White"
+                                                        x:DataType="{x:Null}"
                                                         Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditSubjectCommand}"
                                                         CommandParameter="{Binding .}" />
                                                 <Button Text="Delete" FontSize="12" Padding="10,2" HeightRequest="34"
                                                         BackgroundColor="#DC2626" TextColor="White"
+                                                        x:DataType="{x:Null}"
                                                         Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteSubjectCommand}"
                                                         CommandParameter="{Binding .}" />
                                             </HorizontalStackLayout>

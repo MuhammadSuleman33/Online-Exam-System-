@@ -10,7 +10,10 @@
     <ScrollView>
         <VerticalStackLayout Padding="14" Spacing="12">
             <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#1E3A8A">
-                <Label Text="{Binding PaperTitle}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding PaperTitle}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                    <Label Text="{Binding QuotaStatusText}" FontSize="13" FontAttributes="Bold" TextColor="#A7F3D0" />
+                </VerticalStackLayout>
             </Border>
 
             <Border Padding="14" StrokeShape="RoundRectangle 10" BackgroundColor="#EFF6FF" IsVisible="{Binding IsEditVisible}">
@@ -41,7 +44,12 @@
                                 <Label Text="{Binding OptionC, StringFormat='C: {0}'}" FontSize="13" />
                                 <Label Text="{Binding OptionD, StringFormat='D: {0}'}" FontSize="13" />
                                 <Label Text="{Binding CorrectOption, StringFormat='Answer: {0}'}" FontSize="13" FontAttributes="Bold" TextColor="#059669" />
-                                <Button Text="Update" BackgroundColor="#2563EB" TextColor="White" HeightRequest="38" Margin="0,6,0,0"
+                                <Button Text="Update"
+                                        BackgroundColor="#2563EB"
+                                        TextColor="White"
+                                        HeightRequest="38"
+                                        Margin="0,6,0,0"
+                                        x:DataType="{x:Null}"
                                         Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.UpdateQuestionCommand}"
                                         CommandParameter="{Binding .}" />
                             </VerticalStackLayout>

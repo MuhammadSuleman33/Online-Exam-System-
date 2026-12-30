@@ -31,7 +31,13 @@
                                     <Label Grid.Column="3" Text="{Binding SemesterNo}" VerticalOptions="Center" />
                                     <Label Grid.Column="4" Text="{Binding SubjectName}" VerticalOptions="Center" />
                                     <Label Grid.Column="5" Text="{Binding GroupName}" VerticalOptions="Center" />
-                                    <Button Grid.Column="6" Text="View" FontSize="12" HeightRequest="34" BackgroundColor="#2563EB" TextColor="White"
+                                    <Button Grid.Column="6"
+                                            Text="View"
+                                            FontSize="12"
+                                            HeightRequest="34"
+                                            BackgroundColor="#2563EB"
+                                            TextColor="White"
+                                            x:DataType="{x:Null}"
                                             Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.ViewPaperDetailCommand}"
                                             CommandParameter="{Binding .}" />
                                 </Grid>

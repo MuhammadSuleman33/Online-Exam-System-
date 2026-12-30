@@ -10,6 +10,7 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
 {
     private readonly Database _db;
     private EditableQuestionModel? _currentQuestion;
+    private int _creditHours;
 
     public ViewQuestionPaperViewModel(Database db)
     {
@@ -20,6 +21,7 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
     public List<string> AnswerChoices { get; } = new() { "A", "B", "C", "D" };
 
     [ObservableProperty] private string paperTitle = "View Question Paper";
+    [ObservableProperty] private string quotaStatusText = string.Empty;
     [ObservableProperty] private bool isEditVisible;
     [ObservableProperty] private string questionText = string.Empty;
     [ObservableProperty] private string optionA = string.Empty;
@@ -43,13 +45,17 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
         {
             IsBusy = true;
             PaperTitle = $"{paper.SubjectName} ({paper.ExamCode}) — {paper.DegreeName} Sem {paper.SemesterNo} [{paper.GroupName}]";
+            _creditHours = ResolveCreditHours(paper);
+
             Questions.Clear();
             foreach (var q in await _db.GetPaperQuestionsForEditAsync(paper.PaperId))
                 Questions.Add(q);
+
+            UpdateQuotaStatusText();
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
         finally
         {
@@ -67,7 +73,7 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
         OptionB = item.OptionB;
         OptionC = item.OptionC;
         OptionD = item.OptionD;
-        Answer = string.IsNullOrWhiteSpace(item.CorrectOption) ? "A" : item.CorrectOption.ToUpper();
+        Answer = string.IsNullOrWhiteSpace(item.CorrectOption) ? "A" : item.CorrectOption.ToUpperInvariant();
         IsEditVisible = true;
     }
 
@@ -88,7 +94,7 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
             string.IsNullOrWhiteSpace(OptionC) ||
             string.IsNullOrWhiteSpace(OptionD))
         {
-            await Shell.Current.DisplayAlert("Validation", "Question and Options A–D are required.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Question and Options A–D are required.", "OK");
             return;
         }
 
@@ -107,11 +113,42 @@ public partial class ViewQuestionPaperViewModel : BaseRoleViewModel
             IsEditVisible = false;
             _currentQuestion = null;
             await LoadQuestionsAsync();
-            await Shell.Current.DisplayAlert("Success", "Question updated.", "OK");
+
+            if (_creditHours > 0)
+            {
+                await global::Online_Exam.Models.QuestionQuotaHelper.ValidateQuotaAsync(
+                    Questions.Count,
+                    _creditHours,
+                    "View Question Paper");
+            }
+
+            await Shell.Current.DisplayAlertAsync("Success", "Question updated.", "OK");
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
+    }
+
+    private static int ResolveCreditHours(TeacherPaperItemModel paper)
+    {
+        if (paper.CreditHours is 2 or 3 or 4)
+            return paper.CreditHours;
+
+        return paper.QuestionCount switch
+        {
+            30 => 2,
+            40 => 3,
+            50 => 4,
+            _ => 0
+        };
+    }
+
+    private void UpdateQuotaStatusText()
+    {
+        int required = global::Online_Exam.Models.QuestionQuotaHelper.GetRequiredQuestions(_creditHours);
+        QuotaStatusText = required > 0
+            ? $"Questions: {Questions.Count} / {required} ({_creditHours} CH)"
+            : $"Questions: {Questions.Count}";
     }
 }

@@ -9,6 +9,7 @@ namespace Online_Exam.ViewModel;
 public partial class SubjectViewModel : BaseRoleViewModel
 {
     private readonly Database _db;
+    private readonly List<SubjectModel> _allSubjects = new();
     private int? _editingSubjectId;
 
     public SubjectViewModel(Database db)
@@ -19,13 +20,54 @@ public partial class SubjectViewModel : BaseRoleViewModel
     public ObservableCollection<DegreeModel> Degrees { get; } = new();
     public ObservableCollection<SemesterModel> Semesters { get; } = new();
     public ObservableCollection<SubjectModel> Subjects { get; } = new();
+    public List<int> CreditHourOptions { get; } = new() { 2, 3, 4 };
 
     [ObservableProperty] private string subjectCode = string.Empty;
     [ObservableProperty] private string subjectName = string.Empty;
-    [ObservableProperty] private DegreeModel? selectedDegree;
-    [ObservableProperty] private SemesterModel? selectedSemester;
+    [ObservableProperty] private int? selectedCreditHours;
+
+    public SubjectViewModel(int? selectedCreditHours)
+    {
+        this.selectedCreditHours = selectedCreditHours;
+    }
+
     [ObservableProperty] private string buttonText = "Add";
     [ObservableProperty] private bool isBusy;
+
+    public int RequiredQuestionsForSelectedCreditHours => SelectedCreditHours switch
+    {
+        2 => 30,
+        3 => 40,
+        4 => 50,
+        _ => 0
+    };
+
+    public string CreditHoursRuleText => SelectedCreditHours switch
+    {
+        2 => "2 Credit Hours = 30 Questions (showing 2-credit-hour subjects)",
+        3 => "3 Credit Hours = 40 Questions (showing 3-credit-hour subjects)",
+        4 => "4 Credit Hours = 50 Questions (showing 4-credit-hour subjects)",
+        _ => "Select Credit Hours (2, 3, or 4) to filter subjects & quotas"
+    };
+
+    partial void OnSelectedCreditHoursChanged(int? value)
+    {
+        OnPropertyChanged(nameof(RequiredQuestionsForSelectedCreditHours));
+        OnPropertyChanged(nameof(CreditHoursRuleText));
+        ApplyCreditHourFilter();
+    }
+
+    private void ApplyCreditHourFilter()
+    {
+        Subjects.Clear();
+
+        IEnumerable<SubjectModel> filtered = SelectedCreditHours.HasValue
+            ? _allSubjects.Where(s => s.CreditHours == SelectedCreditHours.Value)
+            : _allSubjects;
+
+        foreach (var s in filtered)
+            Subjects.Add(s);
+    }
 
     [RelayCommand]
     public async Task LoadDataAsync()
@@ -38,18 +80,13 @@ public partial class SubjectViewModel : BaseRoleViewModel
         {
             IsBusy = true;
 
-            Degrees.Clear();
-            foreach (var d in await _db.GetAllDegreesAsync()) Degrees.Add(d);
-
-            Semesters.Clear();
-            foreach (var sm in await _db.GetAllSemestersAsync()) Semesters.Add(sm);
-
-            Subjects.Clear();
-            foreach (var s in await _db.GetSubjectsAsync()) Subjects.Add(s);
+            _allSubjects.Clear();
+            _allSubjects.AddRange(await _db.GetSubjectsAsync());
+            ApplyCreditHourFilter();
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
         }
         finally
         {
@@ -64,8 +101,8 @@ public partial class SubjectViewModel : BaseRoleViewModel
         _editingSubjectId = item.SubjectId;
         SubjectCode = item.SubjectCode;
         SubjectName = item.SubjectName;
-        SelectedDegree = Degrees.FirstOrDefault(d => d.DegreeId == item.DegreeId);
-        SelectedSemester = Semesters.FirstOrDefault(s => s.SemesterId == item.SemesterId);
+        SelectedCreditHours = CreditHourOptions.Contains(item.CreditHours) ? item.CreditHours : 3;
+
         ButtonText = "Update";
     }
 
@@ -75,20 +112,33 @@ public partial class SubjectViewModel : BaseRoleViewModel
         _editingSubjectId = null;
         SubjectCode = string.Empty;
         SubjectName = string.Empty;
-        SelectedDegree = null;
-        SelectedSemester = null;
+        SelectedCreditHours = null;
         ButtonText = "Add";
     }
 
     [RelayCommand]
     private async Task SaveSubjectAsync()
     {
-        if (string.IsNullOrWhiteSpace(SubjectCode) || string.IsNullOrWhiteSpace(SubjectName) ||
-            SelectedDegree == null || SelectedSemester == null)
+        if (string.IsNullOrWhiteSpace(SubjectCode) || string.IsNullOrWhiteSpace(SubjectName))
         {
-            await Shell.Current.DisplayAlert("Validation", "Enter Subject Code, Subject Name, Degree, and Semester.", "OK");
+            await Shell.Current.DisplayAlertAsync("Validation", "Enter Subject Code and Subject Name.", "OK");
             return;
         }
+
+        if (!SelectedCreditHours.HasValue || !CreditHourOptions.Contains(SelectedCreditHours.Value))
+        {
+            await Shell.Current.DisplayAlertAsync("Validation", "Please select Credit Hours (2, 3, or 4).", "OK");
+            return;
+        }
+
+        int creditHours = SelectedCreditHours.Value;
+        int requiredQuestions = creditHours switch
+        {
+            2 => 30,
+            3 => 40,
+            4 => 50,
+            _ => 0
+        };
 
         try
         {
@@ -98,25 +148,28 @@ public partial class SubjectViewModel : BaseRoleViewModel
                     _editingSubjectId.Value,
                     SubjectCode.Trim(),
                     SubjectName.Trim(),
-                    SelectedDegree.DegreeId,
-                    SelectedSemester.SemesterId);
+                    creditHours);
             }
             else
             {
                 await _db.InsertSubjectAsync(
                     SubjectCode.Trim(),
                     SubjectName.Trim(),
-                    SelectedDegree.DegreeId,
-                    SelectedSemester.SemesterId,
+                    creditHours,
                     UserSession.CurrentUser?.Id);
             }
+
+            await Shell.Current.DisplayAlertAsync(
+                "Saved",
+                $"Subject saved with {creditHours} credit hours ({requiredQuestions} questions required).",
+                "OK");
 
             ResetSubject();
             await LoadDataAsync();
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Database Error", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Database Error", ex.Message, "OK");
         }
     }
 
@@ -124,17 +177,18 @@ public partial class SubjectViewModel : BaseRoleViewModel
     private async Task DeleteSubjectAsync(SubjectModel item)
     {
         if (item == null) return;
-        bool confirm = await Shell.Current.DisplayAlert("Delete Subject", $"Delete {item.SubjectName}?", "Yes", "Cancel");
+        bool confirm = await Shell.Current.DisplayAlertAsync("Delete Subject", $"Delete {item.SubjectName}?", "Yes", "Cancel");
         if (!confirm) return;
 
         try
         {
             await _db.DeleteSubjectAsync(item.SubjectId);
+            _allSubjects.Remove(item);
             Subjects.Remove(item);
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Cannot Delete", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync("Cannot Delete", ex.Message, "OK");
         }
     }
 }

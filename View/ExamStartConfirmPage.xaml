@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Online_Exam.ViewModel"
+             x:Class="Online_Exam.View.ExamStartConfirmPage"
+             x:DataType="vm:ExamStartConfirmViewModel"
+             Title="Pre-Exam Gate">
+    <VerticalStackLayout Padding="20" Spacing="14">
+        <Border Padding="16" StrokeShape="RoundRectangle 12" BackgroundColor="#1E3A8A">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding SubjectName}" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                <Label Text="{Binding DegreeName}" FontSize="14" TextColor="#DBEAFE" />
+                <Label Text="{Binding SemesterNo, StringFormat='Semester {0} • Group: {1}'}" FontSize="13" TextColor="#93C5FD" />
+                <Label Text="{Binding TeacherName, StringFormat='Teacher: {0}'}" FontSize="13" TextColor="#DBEAFE" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Padding="16" StrokeShape="RoundRectangle 12" BackgroundColor="#FEF3C7">
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                <Label Text="{Binding GateStatusText}" FontSize="15" FontAttributes="Bold" TextColor="#92400E" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding CountdownText}" FontSize="32" FontAttributes="Bold" TextColor="#78350F" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Button Text="Enter Exam Now"
+                BackgroundColor="#059669"
+                TextColor="White"
+                HeightRequest="48"
+                IsEnabled="{Binding CanEnterExam}"
+                Command="{Binding EnterExamCommand}" />
+    </VerticalStackLayout>
+</ContentPage>

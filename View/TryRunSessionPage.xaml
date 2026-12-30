@@ -1,17 +1,81 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:Online_Exam.Models"
              x:Class="Online_Exam.View.TryRunSessionPage"
              Title="Try Run Session">
-
     <ScrollView>
-        <VerticalStackLayout x:Name="RootLayout" Padding="14" Spacing="12">
-            <Border Padding="12" StrokeShape="RoundRectangle 10" BackgroundColor="#059669">
-                <Label x:Name="HeaderLabel" Text="Try Run Practice Session" FontSize="16" FontAttributes="Bold" TextColor="White" />
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <!-- Header Bar -->
+            <Border Padding="14,12" StrokeShape="RoundRectangle 10" BackgroundColor="#0F766E">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label x:Name="HeaderLabel"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           VerticalOptions="Center" />
+                    <Label x:Name="ProgressLabel"
+                           Grid.Column="1"
+                           Text="0 / 0"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#CCFBF1"
+                           VerticalOptions="Center" />
+                </Grid>
             </Border>
 
-            <VerticalStackLayout x:Name="QuestionsContainer" Spacing="10" />
+            <!-- Single Question Card -->
+            <Border Padding="18" StrokeShape="RoundRectangle 12" BackgroundColor="#F8FAFC" Stroke="#CBD5E1">
+                <VerticalStackLayout Spacing="12" RadioButtonGroup.GroupName="TryRunAnswerGroup">
+                    <Label x:Name="QuestionHeaderLabel"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="#0F172A" />
+
+                    <RadioButton x:Name="OptionARadio"
+                                 Value="A"
+                                 CheckedChanged="OptionRadio_CheckedChanged">
+                        <RadioButton.Content>
+                            <Label x:Name="OptionALabel" FontSize="15" TextColor="#1E293B" VerticalOptions="Center" />
+                        </RadioButton.Content>
+                    </RadioButton>
+
+                    <RadioButton x:Name="OptionBRadio"
+                                 Value="B"
+                                 CheckedChanged="OptionRadio_CheckedChanged">
+                        <RadioButton.Content>
+                            <Label x:Name="OptionBLabel" FontSize="15" TextColor="#1E293B" VerticalOptions="Center" />
+                        </RadioButton.Content>
+                    </RadioButton>
+
+                    <RadioButton x:Name="OptionCRadio"
+                                 Value="C"
+                                 CheckedChanged="OptionRadio_CheckedChanged">
+                        <RadioButton.Content>
+                            <Label x:Name="OptionCLabel" FontSize="15" TextColor="#1E293B" VerticalOptions="Center" />
+                        </RadioButton.Content>
+                    </RadioButton>
+
+                    <RadioButton x:Name="OptionDRadio"
+                                 Value="D"
+                                 CheckedChanged="OptionRadio_CheckedChanged">
+                        <RadioButton.Content>
+                            <Label x:Name="OptionDLabel" FontSize="15" TextColor="#1E293B" VerticalOptions="Center" />
+                        </RadioButton.Content>
+                    </RadioButton>
+
+                    <!-- Next below Option D; changes to Finish on the final question -->
+                    <Button x:Name="NextOrFinishButton"
+                            Text="Next"
+                            Clicked="OnNextOrFinishClicked"
+                            Margin="0,12,0,0"
+                            HeightRequest="46"
+                            FontSize="15"
+                            FontAttributes="Bold"
+                            BackgroundColor="#2563EB"
+                            TextColor="White"
+                            CornerRadius="8" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
